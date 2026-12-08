@@ -33,7 +33,6 @@
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-react-hooks": "^7.1.1",
