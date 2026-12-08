@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+import { openFresh, prompt } from "./helpers";
+
+test("the toggle switches views and the choice is remembered", async ({ page }) => {
+  await openFresh(page);
+  const classic = page.getByRole("button", { name: "Classic" });
+  const terminal = page.getByRole("button", { name: "Terminal" });
+  await expect(terminal).toHaveAttribute("aria-pressed", "true");
+
+  await classic.click();
+  await expect(page.locator("html")).toHaveAttribute("data-view", "classic");
+  await expect(classic).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#classic-view")).toBeVisible();
+  await expect(page.locator("#terminal-view")).toBeHidden();
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-view", "classic");
+  await expect(classic).toHaveAttribute("aria-pressed", "true");
+
+  await terminal.click();
+  await expect(page.locator("#terminal-view")).toBeVisible();
+  await expect(prompt(page)).toBeFocused();
+});
+
+test("the Classic view shows every section with its links", async ({ page }) => {
+  await openFresh(page);
+  await page.getByRole("button", { name: "Classic" }).click();
+  const view = page.locator("#classic-view");
+  for (const heading of ["About", "Experience", "Skills", "Education", "Publications"]) {
+    await expect(view.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+    await expect(view.getByRole("link", { name: heading, exact: true })).toHaveAttribute(
+      "href",
+      `#${heading.toLowerCase()}`,
+    );
+  }
+  await expect(view.getByRole("link", { name: /ch\.savvaidis@/ })).toHaveAttribute(
+    "href",
+    "mailto:ch.savvaidis@gmail.com",
+  );
+  await expect(view.locator("a.doi")).toHaveCount(4);
+});
+
+test("the toggle lines up with the Classic text column on wide screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFresh(page);
+  await page.getByRole("button", { name: "Classic" }).click();
+  const toggle = await page.locator(".view-toggle").boundingBox();
+  const column = await page.locator(".classic nav").boundingBox();
+  expect(Math.abs(toggle!.x + toggle!.width - (column!.x + column!.width))).toBeLessThanOrEqual(1);
+});
