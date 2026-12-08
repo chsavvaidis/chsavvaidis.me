@@ -1,12 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
-import { publications } from "../data/publications";
+import { doiUrl, publications } from "../data/publications";
 import { skills } from "../data/skills";
-import { buildLlmsTxt } from "./llms";
+import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
+
+const site = "https://example.com/";
 
 describe("buildLlmsTxt", () => {
-  const text = buildLlmsTxt("https://example.com/");
+  const text = buildLlmsTxt(site);
+  const lines = text.split("\n");
+
+  it("follows the llms.txt layout: H1, summary quote, then H2 link lists", () => {
+    expect(lines[0]).toBe(`# ${profile.name}`);
+    expect(lines[2]).toBe(`> ${profile.jobTitle}. ${profile.tagline}.`);
+    expect(lines.filter((line) => line.startsWith("# "))).toHaveLength(1);
+    expect(lines.filter((line) => line.startsWith("### "))).toHaveLength(0);
+    const afterFirstSection = lines.slice(lines.indexOf("## Profile"));
+    for (const line of afterFirstSection) {
+      expect(line === "" || line.startsWith("## ") || /^- \[[^\]]+\]\([^)]+\)/.test(line)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("links to the full profile, the site and the contact links", () => {
+    expect(text).toContain(`(${site}llms-full.txt)`);
+    expect(text).toContain(`[Website](${site})`);
+    expect(text).toContain(`(${profile.github.url})`);
+    expect(text).toContain(`(${profile.linkedin.url})`);
+    expect(text).toContain(`(mailto:${profile.email})`);
+  });
+
+  it("links every publication to its DOI", () => {
+    for (const pub of publications) expect(text).toContain(`[${pub.title}](${doiUrl(pub.doi)})`);
+  });
+});
+
+describe("buildLlmsFullTxt", () => {
+  const text = buildLlmsFullTxt(site);
 
   it("starts with the name as the title and a summary line", () => {
     const [title, , summary] = text.split("\n");
@@ -14,17 +46,10 @@ describe("buildLlmsTxt", () => {
     expect(summary).toBe(`> ${profile.jobTitle}. ${profile.tagline}.`);
   });
 
-  it("includes the website and contact links", () => {
-    expect(text).toContain("- Website: https://example.com/");
-    expect(text).toContain(`- Email: ${profile.email}`);
-    expect(text).toContain(profile.github.url);
-    expect(text).toContain(profile.linkedin.url);
-  });
-
   it("includes every job, skill and publication", () => {
     for (const job of experience) expect(text).toContain(`### ${job.title}, ${job.org}`);
     for (const skill of skills) expect(text).toContain(`- ${skill.label}: ${skill.value}`);
-    for (const pub of publications) expect(text).toContain(`https://doi.org/${pub.doi}`);
+    for (const pub of publications) expect(text).toContain(doiUrl(pub.doi));
   });
 
   it("has the sections in order and ends with a newline", () => {

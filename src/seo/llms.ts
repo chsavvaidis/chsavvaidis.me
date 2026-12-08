@@ -4,8 +4,8 @@ import { profile } from "../data/profile";
 import { doiUrl, publications } from "../data/publications";
 import { skills } from "../data/skills";
 
-/** Markdown summary of the site for LLMs and AI assistants (https://llmstxt.org). */
-export function buildLlmsTxt(siteUrl: string): string {
+/** The full profile as Markdown, served at /llms-full.txt. */
+export function buildLlmsFullTxt(siteUrl: string): string {
   const lines: string[] = [
     `# ${profile.name}`,
     "",
@@ -47,6 +47,7 @@ export function buildLlmsTxt(siteUrl: string): string {
       `### ${entry.degree}, ${entry.org} (${entry.date})`,
       "",
       `Dissertation: "${entry.dissertation}".`,
+      "",
     );
     for (const bullet of entry.bullets) lines.push(`- ${bullet}`);
     lines.push("");
@@ -58,5 +59,36 @@ export function buildLlmsTxt(siteUrl: string): string {
     lines.push(`- ${authors} (${pub.year}). "${pub.title}". In: ${pub.venue}. ${doiUrl(pub.doi)}`);
   }
 
+  return lines.join("\n") + "\n";
+}
+
+/**
+ * Short index for LLMs and AI assistants, following https://llmstxt.org:
+ * a title, a one-line summary, the about text, then lists of links.
+ */
+export function buildLlmsTxt(siteUrl: string): string {
+  const url = (path: string) => new URL(path, siteUrl).href;
+  const lines: string[] = [
+    `# ${profile.name}`,
+    "",
+    `> ${profile.jobTitle}. ${profile.tagline}.`,
+    "",
+    profile.whoami,
+    "",
+    "## Profile",
+    "",
+    `- [Full profile](${url("llms-full.txt")}): experience, skills, education and publications in Markdown`,
+    `- [Website](${siteUrl}): the same content as a web page`,
+    `- [GitHub](${profile.github.url}): open-source code`,
+    `- [LinkedIn](${profile.linkedin.url}): professional profile`,
+    `- [Email](mailto:${profile.email}): contact`,
+    "",
+    "## Publications",
+    "",
+  ];
+  for (const pub of publications) {
+    const authors = `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`;
+    lines.push(`- [${pub.title}](${doiUrl(pub.doi)}): ${authors} (${pub.year}). ${pub.venue}.`);
+  }
   return lines.join("\n") + "\n";
 }

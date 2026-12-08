@@ -39,7 +39,7 @@ test("structured data is valid JSON with the person and publications", async ({ 
   expect(graph.filter((node) => node["@type"] === "ScholarlyArticle")).toHaveLength(4);
 });
 
-test("robots.txt, sitemap, llms.txt and og.png are served", async ({ request }) => {
+test("robots.txt, sitemap, llms.txt, llms-full.txt and og.png are served", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain(`Sitemap: ${SITE}sitemap-index.xml`);
@@ -50,9 +50,11 @@ test("robots.txt, sitemap, llms.txt and og.png are served", async ({ request }) 
   const sitemap = await request.get("/sitemap-0.xml");
   expect(await sitemap.text()).toContain(`<loc>${SITE}</loc>`);
 
-  const llms = await request.get("/llms.txt");
-  expect(llms.headers()["content-type"]).toContain("text/plain");
-  expect(await llms.text()).toMatch(/^# Charalampos Savvaidis\n/);
+  for (const path of ["/llms.txt", "/llms-full.txt"]) {
+    const llms = await request.get(path);
+    expect(llms.headers()["content-type"]).toContain("text/plain");
+    expect(await llms.text()).toMatch(/^# Charalampos Savvaidis\n/);
+  }
 
   const og = await request.get("/og.png");
   expect(og.headers()["content-type"]).toBe("image/png");

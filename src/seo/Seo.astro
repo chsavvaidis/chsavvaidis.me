@@ -16,6 +16,8 @@ const [firstName, ...lastNames] = profile.name.split(" ");
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <meta property="og:type" content="profile" />
+<meta property="og:site_name" content={profile.name} />
+<meta property="og:locale" content="en_US" />
 <meta property="og:url" content={siteUrl} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={pageDescription} />
