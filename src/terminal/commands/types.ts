@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 export interface CommandContext {
-  args: string[];
   /** Names of all commands, in registry order. */
   commandNames: readonly string[];
 }

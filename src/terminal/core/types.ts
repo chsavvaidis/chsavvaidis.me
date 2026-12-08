@@ -4,7 +4,7 @@ export type Line =
   /** A command the visitor entered. `ok` is false when the command does not exist. */
   | { kind: "input"; text: string; ok: boolean }
   /** The output of a known command, rendered by the UI from the command registry. */
-  | { kind: "output"; command: string; args: string[] }
+  | { kind: "output"; command: string }
   /** "command not found" for an unknown command name. */
   | { kind: "error"; command: string };
 

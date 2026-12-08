@@ -21,7 +21,7 @@ describe("terminalReducer", () => {
     const state = run([type("help foo"), submit]);
     expect(state.lines.slice(1)).toEqual([
       { kind: "input", text: "help foo", ok: true },
-      { kind: "output", command: "help", args: ["foo"] },
+      { kind: "output", command: "help" },
     ]);
     expect(state.input).toBe("");
     expect(state.history).toEqual(["help foo"]);

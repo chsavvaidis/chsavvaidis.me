@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { parseInput } from "./parse";
+import { commandName } from "./parse";
 
-describe("parseInput", () => {
-  it("splits the name and arguments", () => {
-    expect(parseInput("help foo bar")).toEqual({ name: "help", args: ["foo", "bar"] });
+describe("commandName", () => {
+  it("returns the first word and ignores the rest", () => {
+    expect(commandName("help foo bar")).toBe("help");
   });
 
   it("ignores leading, trailing and repeated whitespace", () => {
-    expect(parseInput("  skills   a  ")).toEqual({ name: "skills", args: ["a"] });
+    expect(commandName("  skills   a  ")).toBe("skills");
   });
 
-  it("returns an empty name for blank input", () => {
-    expect(parseInput("")).toEqual({ name: "", args: [] });
-    expect(parseInput("   ")).toEqual({ name: "", args: [] });
+  it("returns an empty string for blank input", () => {
+    expect(commandName("")).toBe("");
+    expect(commandName("   ")).toBe("");
   });
 });

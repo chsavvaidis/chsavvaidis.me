@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { commandNames } from "../commands";
 import { keyToAction } from "../core/keys";
-import { parseInput } from "../core/parse";
+import { commandName } from "../core/parse";
 import { createTerminalReducer, initialState } from "../core/reducer";
 import { LineView } from "./LineView";
 import { PromptRow } from "./PromptRow";
@@ -38,7 +38,7 @@ export default function Terminal() {
     inputRef.current?.focus();
   }
 
-  const { name } = parseInput(state.input);
+  const name = commandName(state.input);
   const inputColor = !state.input
     ? "text-slate-300"
     : commandNames.includes(name)

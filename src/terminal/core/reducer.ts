@@ -1,6 +1,6 @@
 import { completeCommand } from "./complete";
 import { newer, older } from "./history";
-import { parseInput } from "./parse";
+import { commandName } from "./parse";
 import type { Action, Line, TerminalState } from "./types";
 
 /** The command that resets the scrollback. Handled here rather than rendered as output. */
@@ -56,7 +56,7 @@ export function createTerminalReducer(commandNames: readonly string[]) {
 
 function submit(state: TerminalState, known: ReadonlySet<string>): TerminalState {
   const text = state.input.trim();
-  const { name, args } = parseInput(text);
+  const name = commandName(text);
   const history = text ? [...state.history, text] : state.history;
 
   if (name === CLEAR_COMMAND) return { ...initialState, history };
@@ -67,7 +67,7 @@ function submit(state: TerminalState, known: ReadonlySet<string>): TerminalState
   } else if (known.has(name)) {
     newLines = [
       { kind: "input", text, ok: true },
-      { kind: "output", command: name, args },
+      { kind: "output", command: name },
     ];
   } else {
     newLines = [

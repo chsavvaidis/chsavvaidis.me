@@ -22,7 +22,7 @@ export function LineView({ line, commandNames }: { line: Line; commandNames: rea
     case "output":
       return (
         <div className="output" data-command={line.command}>
-          {findCommand(line.command)?.render?.({ args: line.args, commandNames })}
+          {findCommand(line.command)?.render?.({ commandNames })}
         </div>
       );
 
