@@ -1,0 +1,53 @@
+/** Author list is split around the site owner's name so it can be highlighted. */
+export interface Publication {
+  authorsBefore: string;
+  me: string;
+  authorsAfter: string;
+  year: number;
+  title: string;
+  venue: string;
+  doi: string;
+}
+
+export const publications: Publication[] = [
+  {
+    authorsBefore: "",
+    me: "Savvaidis, C.",
+    authorsAfter: ", et al.",
+    year: 2022,
+    title: "Decentralising Access Control for IoT environment",
+    venue: "IEEE 8th World Forum on Internet of Things",
+    // Was linked to the 2020 Blockchain paper's DOI; corrected to match the CV.
+    doi: "10.1109/WF-IoT54382.2022.10152066",
+  },
+  {
+    authorsBefore: "Černe, G., M. Arh, L. Šikšnys, L. Albert, I. Kokos, C. Patsonakis, ",
+    me: "C. Savvaidis",
+    authorsAfter: ", and K. Votis",
+    year: 2022,
+    title: "Organizing the flexible energy market for bridging smart energy communities",
+    venue: "18th International Conference on the European Energy Market (EEM)",
+    doi: "10.1109/EEM54602.2022.9920991",
+  },
+  {
+    authorsBefore: "Terzi, S., ",
+    me: "C. Savvaidis",
+    authorsAfter: ", A. Sersemis, K. Votis, and D. Tzovaras",
+    year: 2021,
+    title:
+      "Decentralizing Identity Management and Vehicle Rights Delegation through Self-Sovereign Identities and Blockchain",
+    venue: "2021 IEEE 45th Annual Computers, Software, and Applications Conference (COMPSAC)",
+    doi: "10.1109/COMPSAC51774.2021.00168",
+  },
+  {
+    authorsBefore: "Terzi, S., ",
+    me: "C. Savvaidis",
+    authorsAfter: ", K. Votis, D. Tzovaras, and I. Stamelos",
+    year: 2020,
+    title: "Securing Emission Data of Smart Vehicles with Blockchain and Self-Sovereign Identities",
+    venue: "2020 IEEE International Conference on Blockchain",
+    doi: "10.1109/Blockchain50366.2020.00067",
+  },
+];
+
+export const doiUrl = (doi: string) => `https://doi.org/${doi}`;

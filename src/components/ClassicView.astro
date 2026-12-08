@@ -1,0 +1,41 @@
+---
+// The "Classic" view: a normal scrollable page, rendered to static HTML.
+import { profile } from "../data/profile";
+import { About } from "./sections/About";
+import { Contact } from "./sections/Contact";
+import { Education } from "./sections/Education";
+import { Experience } from "./sections/Experience";
+import { Publications } from "./sections/Publications";
+import { Skills } from "./sections/Skills";
+
+const sections = [
+  { id: "about", title: "About", Content: About },
+  { id: "experience", title: "Experience", Content: Experience },
+  { id: "skills", title: "Skills", Content: Skills },
+  { id: "education", title: "Education", Content: Education },
+  { id: "publications", title: "Publications", Content: Publications },
+];
+---
+
+<div class="classic">
+  <header>
+    <h1>{profile.name}</h1>
+    <p class="tagline">{profile.tagline}</p>
+    <Contact />
+    <nav aria-label="Sections">
+      {sections.map(({ id, title }, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true"> · </span>}
+          <a href={`#${id}`}>{title}</a>
+        </>
+      ))}
+    </nav>
+  </header>
+
+  {sections.map(({ id, title, Content }) => (
+    <section id={id} aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`}>{title}</h2>
+      <Content />
+    </section>
+  ))}
+</div>

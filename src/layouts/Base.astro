@@ -1,0 +1,30 @@
+---
+import "../styles/global.css";
+import Seo from "../seo/Seo.astro";
+
+interface Props {
+  defaultView: "terminal" | "classic";
+}
+const { defaultView } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-view={defaultView}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/CascadiaCode.woff2" as="font" type="font/woff2" crossorigin />
+    <Seo />
+    <script is:inline>
+      // Apply a returning visitor's saved view before first paint.
+      const saved = localStorage.getItem("view");
+      if (saved === "terminal" || saved === "classic")
+        document.documentElement.dataset.view = saved;
+    </script>
+  </head>
+  <body class="bg-bg text-fg">
+    <slot />
+  </body>
+</html>

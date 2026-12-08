@@ -1,0 +1,217 @@
+/*
+ * Styles for the shared section components (src/components/sections/).
+ * The same markup appears in both views; .classic and .term set each view's look.
+ */
+
+/* ---------- Shared by both views ---------- */
+
+.entry-title {
+  font-size: 20px;
+}
+.entry-org {
+  font-size: 17px;
+  font-style: italic;
+  color: var(--color-org);
+}
+.entry-date {
+  font-size: 15px;
+}
+.pub-me {
+  font-style: italic;
+  color: var(--color-faint);
+}
+.doi {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Classic view ---------- */
+
+.classic {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 4rem;
+  line-height: 1.55;
+}
+@media (min-width: 640px) {
+  .classic {
+    padding-inline: 2rem;
+  }
+}
+.classic a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-underline-offset: 3px;
+}
+.classic a:hover,
+.classic a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.classic h1 {
+  font-size: 28px;
+  line-height: 1.25;
+}
+.classic .tagline {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+}
+.classic .contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+.classic .contacts a {
+  text-decoration: none;
+}
+.classic .contacts a:hover {
+  text-decoration: underline;
+}
+.classic nav {
+  margin-top: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.classic section {
+  margin-top: 3rem;
+  scroll-margin-top: 4rem;
+}
+.classic h2 {
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.classic .entry + .entry {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line);
+}
+.classic .entry-note {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.classic .bullets,
+.classic .project-items {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--color-soft);
+}
+.classic .bullets {
+  list-style: disc;
+}
+.classic .project-items {
+  list-style: circle;
+}
+.classic .bullets > li + li {
+  margin-top: 0.4rem;
+}
+.classic .projects-intro {
+  margin-top: 1rem;
+}
+.classic .projects {
+  margin-top: 0.5rem;
+}
+.classic .projects > li + li {
+  margin-top: 0.5rem;
+}
+
+.classic .skills {
+  display: grid;
+  row-gap: 1.25rem;
+}
+.classic .skill {
+  display: grid;
+  row-gap: 0.75rem;
+}
+.classic .skill dt {
+  color: var(--color-muted);
+}
+@media (min-width: 640px) {
+  .classic .skills {
+    row-gap: 0.75rem;
+  }
+  .classic .skill {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+}
+
+.classic .pubs > li + li {
+  margin-top: 1.25rem;
+}
+
+/* ---------- Terminal view (inside a command's output) ---------- */
+
+.term [data-command="whoami"] .contacts {
+  display: flex;
+  flex-direction: column;
+  margin-block: 1lh;
+}
+
+.term [data-command="experience"],
+.term [data-command="education"] {
+  padding-bottom: 1lh;
+}
+.term [data-command="experience"] > .entry:first-child .entry-title {
+  margin-top: 1.25rem;
+}
+.term .entry + .entry {
+  margin-top: 1lh;
+  padding-top: 0.75rem;
+  border-top: 1px solid;
+}
+.term .entry-note {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.term .bullets {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  list-style: disc;
+}
+.term .bullets > li {
+  margin: 0 0 0.5rem 0.75rem;
+}
+.term .projects-intro {
+  margin-top: 1rem;
+}
+.term .projects {
+  margin-top: 0.5rem;
+  padding-left: 20px;
+  color: var(--color-muted);
+  list-style: disc;
+}
+.term .project-items {
+  margin-bottom: 0.5rem;
+  padding-left: 19.5px;
+}
+.term .project-items > li::before {
+  content: "◦ ";
+}
+
+.term .skill {
+  margin-bottom: 1lh;
+}
+.term .skill dt {
+  color: var(--color-muted);
+}
+
+.term .pubs {
+  margin-left: 0.875rem;
+  list-style: disc;
+}
+.term .pubs > li + li {
+  margin-top: 1lh;
+}
+.term .pubs .doi {
+  display: block;
+  line-height: 1rem;
+}

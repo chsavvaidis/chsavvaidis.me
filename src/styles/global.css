@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "./sections.css";
+@import "./terminal.css";
+
+/* Colour tokens; Tailwind also exposes them as utilities (e.g. text-muted). */
+@theme {
+  --color-bg: #0d1117;
+  --color-fg: #dddddd;
+  --color-soft: #b1b1b1;
+  --color-muted: #989898;
+  --color-faint: #808080;
+  --color-dim: #6e7681;
+  --color-org: rgb(183, 170, 193);
+  --color-line: #30363d;
+  --color-underline: #484f58;
+}
+
+@font-face {
+  font-family: "CascadiaCode";
+  src:
+    url("/fonts/CascadiaCode.woff2") format("woff2"),
+    url("/fonts/CascadiaCode.ttf") format("truetype");
+}
+
+body {
+  font-family:
+    "CascadiaCode", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+/* View switching: only one of the two views is visible at a time. */
+html[data-view="terminal"] #classic-view,
+html[data-view="classic"] #terminal-view {
+  display: none;
+}
+
+/* Keep the view toggle from covering the terminal banner on phones. */
+@media (max-width: 639px) {
+  #terminal-view {
+    padding-top: 2rem;
+  }
+}

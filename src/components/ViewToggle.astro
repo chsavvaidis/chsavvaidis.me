@@ -1,0 +1,101 @@
+---
+// Switches between the terminal and the page view. The choice is stored in
+// localStorage and applied before first paint by the inline script in Base.astro.
+import { DocumentIcon, TerminalIcon } from "./Icons";
+---
+
+<div class="toggle-wrap">
+  <div class="view-toggle" role="group" aria-label="View">
+    <button type="button" data-set-view="terminal">
+      <TerminalIcon /> <span class="label">Terminal</span>
+    </button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-set-view="classic">
+      <DocumentIcon /> <span class="label">Classic</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+
+  function setView(view: string) {
+    root.dataset.view = view;
+    localStorage.setItem("view", view);
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-set-view]")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
+    }
+    if (view === "terminal") {
+      const inputs = document.querySelectorAll<HTMLInputElement>(
+        "#terminal-view input:not([disabled])",
+      );
+      inputs[inputs.length - 1]?.focus();
+    }
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-set-view]")) {
+    btn.addEventListener("click", () => setView(btn.dataset.setView!));
+  }
+  setView(root.dataset.view ?? "terminal");
+</script>
+
+<style>
+  /* Sits at the top of the page and scrolls away with it (not fixed). In the
+     classic view it lines up with the right edge of the centred text column. */
+  .toggle-wrap {
+    position: absolute;
+    top: 1rem;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  :global(html[data-view="classic"]) .toggle-wrap {
+    max-width: 48rem; /* matches .classic max-width (sections.css) */
+    margin: 0 auto;
+  }
+  .view-toggle {
+    position: absolute;
+    top: 0;
+    right: 1rem;
+    pointer-events: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.375rem;
+    background: var(--color-bg);
+    color: var(--color-dim);
+    font-size: 0.8rem;
+  }
+  :global(html[data-view="classic"]) .view-toggle {
+    right: 1.5rem; /* matches .classic inline padding */
+  }
+  @media (min-width: 640px) {
+    :global(html[data-view="classic"]) .view-toggle {
+      right: 2rem; /* matches .classic inline padding at sm+ */
+    }
+  }
+  button {
+    position: relative;
+    cursor: pointer;
+    color: var(--color-muted);
+  }
+  /* Invisible, larger tap area (about 44px tall) for touch screens; the look is unchanged. */
+  button::after {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+  button:hover {
+    color: var(--color-fg);
+  }
+  button[aria-pressed="true"] {
+    color: var(--color-fg);
+  }
+  button[aria-pressed="true"] .label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

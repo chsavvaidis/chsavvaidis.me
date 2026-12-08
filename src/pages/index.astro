@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import Terminal from "../terminal/ui/Terminal";
+import ClassicView from "../components/ClassicView.astro";
+import ViewToggle from "../components/ViewToggle.astro";
+
+// Which view a first-time visitor sees: "terminal" or "classic".
+const DEFAULT_VIEW = "terminal";
+---
+
+<Base defaultView={DEFAULT_VIEW}>
+  <ViewToggle />
+  <div id="terminal-view">
+    <Terminal client:load />
+  </div>
+  <main id="classic-view">
+    <ClassicView />
+  </main>
+</Base>

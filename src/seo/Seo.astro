@@ -1,0 +1,33 @@
+---
+// All <head> tags for search engines and link previews.
+import { profile } from "../data/profile";
+import { buildJsonLd } from "./jsonld";
+import { pageDescription, pageTitle } from "./meta";
+
+const siteUrl = Astro.site!.href;
+const ogImage = new URL("/og.png", siteUrl).href;
+const [firstName, ...lastNames] = profile.name.split(" ");
+---
+
+<title>{pageTitle}</title>
+<meta name="description" content={pageDescription} />
+<meta name="author" content={profile.name} />
+<link rel="canonical" href={siteUrl} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:url" content={siteUrl} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${profile.name}, ${profile.jobTitle}`} />
+<meta property="profile:first_name" content={firstName} />
+<meta property="profile:last_name" content={lastNames.join(" ")} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={pageDescription} />
+<meta name="twitter:image" content={ogImage} />
+
+<script type="application/ld+json" set:html={JSON.stringify(buildJsonLd(siteUrl))} />

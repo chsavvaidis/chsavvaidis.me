@@ -1,0 +1,50 @@
+import { education } from "../data/education";
+import { experience } from "../data/experience";
+import { profile } from "../data/profile";
+import { doiUrl, publications } from "../data/publications";
+import { pageTitle } from "./meta";
+
+/** schema.org structured data (Person, ProfilePage, ScholarlyArticle) for search engines. */
+export function buildJsonLd(siteUrl: string) {
+  const personId = `${siteUrl}#person`;
+  const currentJob = experience[0];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": personId,
+        name: profile.name,
+        url: siteUrl,
+        email: `mailto:${profile.email}`,
+        jobTitle: profile.jobTitle,
+        description: profile.whoami,
+        worksFor: { "@type": "Organization", name: currentJob.org, url: currentJob.orgUrl },
+        alumniOf: education.map((entry) => ({
+          "@type": "CollegeOrUniversity",
+          name: entry.org,
+          url: entry.orgUrl,
+        })),
+        sameAs: [profile.github.url, profile.linkedin.url],
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${siteUrl}#page`,
+        url: siteUrl,
+        name: pageTitle,
+        mainEntity: { "@id": personId },
+      },
+      ...publications.map((pub) => ({
+        "@type": "ScholarlyArticle",
+        headline: pub.title,
+        datePublished: String(pub.year),
+        isPartOf: pub.venue,
+        author: { "@id": personId },
+        creditText: `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`,
+        identifier: { "@type": "PropertyValue", propertyID: "DOI", value: pub.doi },
+        sameAs: doiUrl(pub.doi),
+      })),
+    ],
+  };
+}

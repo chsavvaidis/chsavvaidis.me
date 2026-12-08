@@ -1,0 +1,8 @@
+// Cloudflare deployment: serves the static build output in dist/.
+{
+  "name": "chsavvaidis-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+  },
+}

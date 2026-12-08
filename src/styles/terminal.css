@@ -1,0 +1,59 @@
+/* Terminal view (src/terminal/ui/). Section output inside it is styled in sections.css. */
+
+.term {
+  margin: 1.5rem;
+}
+@media (min-width: 640px) {
+  .term {
+    margin: 3rem;
+  }
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+}
+.prompt-input {
+  min-width: 0;
+  background: transparent;
+  outline: none;
+}
+
+/* Command output is indented to line up after the "→ ~" prompt. */
+.output {
+  margin-left: 52px;
+  line-height: normal;
+  overflow-wrap: break-word;
+}
+
+.banner {
+  margin: 0.75rem 0 0.75rem -2.25rem;
+}
+.banner-name {
+  display: block;
+  font-size: 25px;
+}
+.banner .contacts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.banner-hint {
+  font-size: 17px;
+}
+
+.help {
+  padding-bottom: 1lh;
+}
+.help-commands {
+  margin: 0.25rem 0 0 1rem;
+}
+.help-shortcuts {
+  margin: 0.75rem 0 0 1rem;
+}
