@@ -19,9 +19,13 @@ const { defaultView } = Astro.props;
     <Seo />
     <script is:inline>
       // Apply a returning visitor's saved view before first paint.
-      const saved = localStorage.getItem("view");
-      if (saved === "terminal" || saved === "classic")
-        document.documentElement.dataset.view = saved;
+      try {
+        const saved = localStorage.getItem("view");
+        if (saved === "terminal" || saved === "classic")
+          document.documentElement.dataset.view = saved;
+      } catch {
+        // The browser blocks storage: keep the default view.
+      }
     </script>
     <noscript>
       <style is:inline>

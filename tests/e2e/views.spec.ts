@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../src/data/profile";
 import { publications } from "../../src/data/publications";
-import { openFresh, prompt } from "./helpers";
+import { expectNoPageErrors, openFresh, prompt } from "./helpers";
 
 test("the toggle switches views and the choice is remembered", async ({ page }) => {
   await openFresh(page);
@@ -22,6 +22,40 @@ test("the toggle switches views and the choice is remembered", async ({ page }) 
   await terminal.click();
   await expect(page.locator("#terminal-view")).toBeVisible();
   await expect(prompt(page)).toBeFocused();
+});
+
+test("the view is saved only when someone clicks the switch", async ({ page }) => {
+  const savedView = () => page.evaluate(() => localStorage.getItem("view"));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Terminal" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await savedView()).toBeNull();
+
+  await page.getByRole("button", { name: "Classic" }).click();
+  expect(await savedView()).toBe("classic");
+});
+
+test("the switch works when the browser blocks storage", async ({ page }) => {
+  const noErrors = expectNoPageErrors(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/");
+  const classic = page.getByRole("button", { name: "Classic" });
+  const terminal = page.getByRole("button", { name: "Terminal" });
+  await expect(terminal).toHaveAttribute("aria-pressed", "true");
+
+  await classic.click();
+  await expect(page.locator("#classic-view")).toBeVisible();
+  await expect(classic).toHaveAttribute("aria-pressed", "true");
+  await expect(terminal).toHaveAttribute("aria-pressed", "false");
+  noErrors();
 });
 
 test("the Classic view shows every section with its links", async ({ page }) => {
