@@ -51,14 +51,14 @@ export const experience: Job[] = [
       },
       {
         name: "DIAS",
-        url: "https://dias-project.com",
+        url: "https://cordis.europa.eu/project/id/814951",
         items: [
           "Developed self-sovereign identity agents using Hyperledger Indy Node.js SDK within an end-to-end system securing vehicle ECUs against unauthorized access over CAN bus networks.",
         ],
       },
       {
         name: "FEVER",
-        url: "https://fever-h2020.eu/",
+        url: "https://cordis.europa.eu/project/id/864537",
         items: [
           "Led the design and development of identity and access management (IAM) services using Golang, Keycloak, and Fabric CA, supporting user management, single sign-on (SSO), application authorization, federated identity, and X.509 certificate management across the project consortium’s (10 partners) Hyperledger Fabric blockchain infrastructure.",
         ],
