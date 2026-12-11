@@ -1,5 +1,20 @@
-# Cloudflare response headers. The text files are UTF-8; without the charset,
-# browsers may show characters like ’ as â€™.
+# Cloudflare response headers.
+
+# Security. Strict-Transport-Security tells browsers to always use https.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Browsers keep these files for a year. The names in /_astro/ change whenever the files do.
+# The names in /fonts/ don't: to change a font, give the file a new name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The text files are UTF-8; without the charset, browsers may show characters like ’ as â€™.
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 /llms-full.txt
