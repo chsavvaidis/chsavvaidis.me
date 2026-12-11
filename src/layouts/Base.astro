@@ -18,11 +18,11 @@ const { defaultView } = Astro.props;
     <link rel="preload" href="/fonts/CascadiaCode.woff2" as="font" type="font/woff2" crossorigin />
     <Seo />
     <script is:inline>
-      // Apply a returning visitor's saved view before first paint.
+      // Choose the view before first paint. Links to a section, like /#skills, open Classic.
+      // Otherwise, returning visitors get the view they chose last time.
       try {
-        const saved = localStorage.getItem("view");
-        if (saved === "terminal" || saved === "classic")
-          document.documentElement.dataset.view = saved;
+        const view = location.hash ? "classic" : localStorage.getItem("view");
+        if (view === "terminal" || view === "classic") document.documentElement.dataset.view = view;
       } catch {
         // The browser blocks storage: keep the default view.
       }

@@ -58,6 +58,19 @@ test("the switch works when the browser blocks storage", async ({ page }) => {
   noErrors();
 });
 
+test("a link to a section opens the Classic view at that section", async ({ page }) => {
+  await page.goto("/#publications");
+  await expect(page.locator("html")).toHaveAttribute("data-view", "classic");
+  await expect(page.getByRole("heading", { name: "Publications" })).toBeInViewport();
+});
+
+test("switching to the terminal from a section lasts after a reload", async ({ page }) => {
+  await page.goto("/#publications");
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-view", "terminal");
+});
+
 test("the Classic view shows every section with its links", async ({ page }) => {
   await openFresh(page);
   await page.getByRole("button", { name: "Classic" }).click();

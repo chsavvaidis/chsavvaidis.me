@@ -46,6 +46,8 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
       const view = btn.dataset.setView!;
       showView(view);
       saveView(view);
+      // The terminal has no sections, so a reload shouldn't go back to one in Classic.
+      if (view === "terminal") history.replaceState(null, "", location.pathname + location.search);
     });
   }
   showView(root.dataset.view ?? "terminal");
