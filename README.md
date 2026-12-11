@@ -44,7 +44,7 @@ npm run dev        # http://localhost:4321
 | `npm run format`   | Prettier                                             |
 | `npm run check`    | Type-check (`astro check`)                           |
 | `npm test`         | Unit tests (Vitest)                                  |
-| `npm run test:e2e` | Browser tests (Playwright) against the build         |
+| `npm run test:e2e` | Build, then run the browser tests (Playwright)       |
 | `npm run verify`   | Lint, format check, type-check, unit tests and build |
 | `npm run og`       | Regenerate `public/og.png`                           |
 

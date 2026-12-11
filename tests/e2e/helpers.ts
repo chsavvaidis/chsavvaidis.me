@@ -2,11 +2,18 @@ import { expect, type Page } from "@playwright/test";
 
 export const ALL_COMMANDS = ["help", "whoami", "experience", "skills", "education", "publications"];
 
-/** Opens the site as a first-time visitor (no saved view). */
+/** Opens the site as a first-time visitor (no saved view), with the terminal ready to use. */
 export async function openFresh(page: Page) {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await terminalReady(page);
+}
+
+/** Waits until the terminal's script has started. Before that, commands don't run. */
+export async function terminalReady(page: Page) {
+  // Astro removes the `ssr` attribute when it starts the script.
+  await page.locator("astro-island:not([ssr])").waitFor({ state: "attached" });
 }
 
 export function prompt(page: Page) {
