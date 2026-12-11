@@ -52,6 +52,12 @@ test("structured data is valid JSON with the person and publications", async ({ 
   );
 });
 
+test("text shows before the font has loaded", async ({ page }) => {
+  await page.goto("/");
+  const display = await page.evaluate(() => Array.from(document.fonts, (font) => font.display));
+  expect(display).toEqual(["swap"]);
+});
+
 test("an address that doesn't exist shows a page with a link home", async ({ page }) => {
   const response = await page.goto("/nope");
   expect(response?.status()).toBe(404);
