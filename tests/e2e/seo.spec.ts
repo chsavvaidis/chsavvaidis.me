@@ -52,6 +52,14 @@ test("structured data is valid JSON with the person and publications", async ({ 
   );
 });
 
+test("there is a PNG icon, since Google doesn't list SVG", async ({ page, request }) => {
+  await page.goto("/");
+  const icon = page.locator('link[rel="icon"][type="image/png"]');
+  await expect(icon).toHaveCount(1);
+  const response = await request.get((await icon.getAttribute("href"))!);
+  expect(response.headers()["content-type"]).toBe("image/png");
+});
+
 test("text shows before the font has loaded", async ({ page }) => {
   await page.goto("/");
   const display = await page.evaluate(() => Array.from(document.fonts, (font) => font.display));
