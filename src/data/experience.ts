@@ -44,7 +44,7 @@ export const experience: Job[] = [
     projects: [
       {
         name: "ASSIST-IoT",
-        url: "https://assist-iot.eu",
+        url: "https://cordis.europa.eu/project/id/957258",
         items: [
           "Designed and implemented a decentralized attribute-based access control (ABAC) system, utilizing a smart contract ecosystem written in Golang, on top of the Hyperledger Fabric blockchain, compliant with the OASIS XACML standard.",
         ],
@@ -65,14 +65,14 @@ export const experience: Job[] = [
       },
       {
         name: "PharmaLedger",
-        url: "https://pharmaledger.eu",
+        url: "https://cordis.europa.eu/project/id/853992",
         items: [
           "Designed and developed an OpenId Connect compliant identity provider applying Verifiable Credentials as authentication method.",
         ],
       },
       {
         name: "TOKEN",
-        url: "https://token-project.eu",
+        url: "https://cordis.europa.eu/project/id/870603",
         items: [
           "Built easy-to-use RESTful APIs using Node.js, MongoDB, WebSocket, Hyperledger Aries and Hyperledger Indy, that allow the development of self-sovereign identity ecosystems.",
           "Delivered the identity services of a blockchain-enabled e-voting system using Golang, Keycloak, Hyperledger Aries, and Hyperledger Indy, integrating federated and self-sovereign identities, ensuring reliable issuance and verification of eligible voters' identity and ballot.",
