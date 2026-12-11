@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { profile } from "../../src/data/profile";
+import { publications } from "../../src/data/publications";
 import { openFresh, prompt } from "./helpers";
 
 test("the toggle switches views and the choice is remembered", async ({ page }) => {
@@ -33,11 +35,11 @@ test("the Classic view shows every section with its links", async ({ page }) => 
       `#${heading.toLowerCase()}`,
     );
   }
-  await expect(view.getByRole("link", { name: /ch\.savvaidis@/ })).toHaveAttribute(
+  await expect(view.getByRole("link", { name: profile.email })).toHaveAttribute(
     "href",
-    "mailto:ch.savvaidis@gmail.com",
+    `mailto:${profile.email}`,
   );
-  await expect(view.locator("a.doi")).toHaveCount(4);
+  await expect(view.locator("a.doi")).toHaveCount(publications.length);
 });
 
 test("the toggle lines up with the Classic text column on wide screens", async ({ page }) => {

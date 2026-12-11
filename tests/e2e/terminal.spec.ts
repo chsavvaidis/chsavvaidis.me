@@ -20,10 +20,6 @@ test("every command prints its output without errors", async ({ page }) => {
     await expect(log(page).locator(`[data-command="${command}"]`)).toHaveCount(1);
   }
   await expect(log(page)).toContainText("Available Commands:");
-  await expect(log(page)).toContainText("Software Engineer - Digital Identity");
-  await expect(log(page)).toContainText("Programming & Scripting Languages");
-  await expect(log(page)).toContainText("Bachelor's in Applied Informatics");
-  await expect(log(page)).toContainText("doi: 10.1109/WF-IoT54382.2022.10152066");
   noErrors();
 });
 

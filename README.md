@@ -17,7 +17,7 @@ read from these files (and `/llms-full.txt`), so a change only needs to be made 
 | File              | Content                                  |
 | ----------------- | ---------------------------------------- |
 | `profile.ts`      | Name, tagline, about text, contact links |
-| `experience.ts`   | Jobs and research projects               |
+| `experience.ts`   | Jobs (current one first) and projects    |
 | `skills.ts`       | Skills rows                              |
 | `education.ts`    | Degrees                                  |
 | `publications.ts` | Papers and DOIs                          |
