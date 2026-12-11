@@ -14,6 +14,9 @@ const [firstName, ...lastNames] = profile.name.split(" ");
 <meta name="author" content={profile.name} />
 <link rel="canonical" href={siteUrl} />
 <link rel="sitemap" href="/sitemap-index.xml" />
+{/* Recommended by https://llmstxt.org, so that its readers find both files. */}
+<link rel="describedby" href="/llms.txt" />
+<link rel="alternate" type="text/markdown" href="/llms-full.txt" />
 
 <meta property="og:type" content="profile" />
 <meta property="og:site_name" content={profile.name} />

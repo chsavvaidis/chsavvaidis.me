@@ -42,6 +42,15 @@ test("head has title, description, canonical and preview tags", async ({ page })
   expect(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
 });
 
+test("head points to llms.txt and the Markdown version of the page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="describedby"]')).toHaveAttribute("href", "/llms.txt");
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
+    "href",
+    "/llms-full.txt",
+  );
+});
+
 test("structured data is valid JSON with the person and publications", async ({ page }) => {
   await page.goto("/");
   const json = await page.locator('script[type="application/ld+json"]').textContent();
