@@ -61,6 +61,22 @@ test("Tab on an empty prompt moves focus on (keyboard users can leave)", async (
   await expect(prompt(page)).not.toBeFocused();
 });
 
+// Nothing to complete: the first is unknown, the second is already complete.
+for (const command of ["foo", "help"]) {
+  test(`Tab moves focus on after typing "${command}"`, async ({ page }) => {
+    await prompt(page).fill(command);
+    await prompt(page).press("Tab");
+    await expect(prompt(page)).not.toBeFocused();
+  });
+}
+
+test("Shift+Tab moves focus back and doesn't complete", async ({ page }) => {
+  await prompt(page).fill("exp");
+  await prompt(page).press("Shift+Tab");
+  await expect(prompt(page)).not.toBeFocused();
+  await expect(prompt(page)).toHaveValue("exp");
+});
+
 test("arrow keys walk through history, including unknown commands", async ({ page }) => {
   await run(page, "help", "foo", "skills");
   const input = prompt(page);

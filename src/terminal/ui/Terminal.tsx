@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { commandNames } from "../commands";
+import { completeCommand } from "../core/complete";
 import { keyToAction } from "../core/keys";
 import { commandName } from "../core/parse";
 import { createTerminalReducer, initialState } from "../core/reducer";
@@ -24,9 +25,11 @@ export default function Terminal() {
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const action = keyToAction(event.key, event.ctrlKey);
     if (!action) return;
-    // Let Ctrl+C copy when text is selected, and Tab move focus when the prompt is empty.
+    // Let Ctrl+C copy when text is selected.
     if (action.type === "cancel" && hasSelection(event.currentTarget)) return;
-    if (action.type === "complete" && !state.input) return;
+    // Let Shift+Tab move focus, and Tab too when there is nothing to complete.
+    const nothingToComplete = completeCommand(state.input, commandNames) === state.input;
+    if (action.type === "complete" && (event.shiftKey || nothingToComplete)) return;
     event.preventDefault();
     dispatch(action);
   }
