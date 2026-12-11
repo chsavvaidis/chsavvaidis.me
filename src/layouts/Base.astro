@@ -23,6 +23,18 @@ const { defaultView } = Astro.props;
       if (saved === "terminal" || saved === "classic")
         document.documentElement.dataset.view = saved;
     </script>
+    <noscript>
+      <style is:inline>
+        /* Without JavaScript, the terminal and the switch don't work: show the Classic view. */
+        #classic-view {
+          display: block !important;
+        }
+        #terminal-view,
+        .view-toggle {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body class="bg-bg text-fg">
     <slot />

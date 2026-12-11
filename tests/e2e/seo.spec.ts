@@ -19,6 +19,13 @@ test.describe("without JavaScript", () => {
       expect(html).toContain(text);
     }
   });
+
+  test("visitors see the Classic view, without the switch", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#classic-view")).toBeVisible();
+    await expect(page.locator("#terminal-view")).toBeHidden();
+    await expect(page.locator(".view-toggle")).toBeHidden();
+  });
 });
 
 test("head has title, description, canonical and preview tags", async ({ page }) => {
