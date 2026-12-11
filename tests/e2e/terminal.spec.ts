@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run } from "./helpers";
+import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
 
 const log = (page: import("@playwright/test").Page) => page.getByRole("log");
 
@@ -45,6 +45,24 @@ test("unknown commands, including sudo, are reported as not found", async ({ pag
 test("input is lowercased and arguments are accepted", async ({ page }) => {
   await prompt(page).pressSequentially("HELP me");
   await expect(prompt(page)).toHaveValue("help me");
+  await prompt(page).press("Enter");
+  await expect(log(page).locator('[data-command="help"]')).toHaveCount(1);
+});
+
+test("a command typed while the page is loading is kept", async ({ page }) => {
+  // Hold the terminal's script back until the command has been typed.
+  let loadScript = () => {};
+  const typed = new Promise<void>((resolve) => (loadScript = resolve));
+  await page.route("**/_astro/*.js", async (route) => {
+    await typed;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  await prompt(page).pressSequentially("help");
+  loadScript();
+
+  await terminalReady(page);
+  await expect(prompt(page)).toHaveValue("help");
   await prompt(page).press("Enter");
   await expect(log(page).locator('[data-command="help"]')).toHaveCount(1);
 });

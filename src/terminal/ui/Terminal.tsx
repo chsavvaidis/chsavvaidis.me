@@ -13,6 +13,12 @@ export default function Terminal() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Keep what the visitor typed before this script had loaded.
+  useEffect(() => {
+    const typed = inputRef.current?.value;
+    if (typed) dispatch({ type: "change", value: typed });
+  }, []);
+
   // After every command, keep the prompt focused and in view, like a real terminal.
   useEffect(() => {
     const input = inputRef.current;
