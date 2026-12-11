@@ -82,6 +82,18 @@ test.describe("touch", () => {
     expect(height).toBeGreaterThanOrEqual(40);
   });
 
+  test("the terminal's contact links are at least 24px apart", async ({ page }) => {
+    await openFresh(page);
+    await run(page, "whoami"); // shows them again, below the ones in the banner
+    const tops = await page
+      .getByRole("log")
+      .locator(".contacts a")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
+    const rows = [...new Set(tops)];
+    const gaps = rows.slice(1).map((top, i) => top - rows[i]);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(24);
+  });
+
   test("the mobile keyboard does not autocorrect commands", async ({ page }) => {
     await openFresh(page);
     const input = page.getByRole("textbox", { name: "Terminal command" });

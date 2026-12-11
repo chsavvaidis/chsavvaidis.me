@@ -1,7 +1,7 @@
 import { education } from "../data/education";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
-import { doiUrl, publications } from "../data/publications";
+import { authorLine, doiUrl, publications } from "../data/publications";
 import { pageTitle } from "./meta";
 
 /** schema.org structured data (Person, ProfilePage, ScholarlyArticle) for search engines. */
@@ -41,7 +41,7 @@ export function buildJsonLd(siteUrl: string) {
         datePublished: String(pub.year),
         isPartOf: { "@type": "CreativeWork", name: pub.venue },
         author: { "@id": personId },
-        creditText: `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`,
+        creditText: authorLine(pub),
         identifier: { "@type": "PropertyValue", propertyID: "DOI", value: pub.doi },
         sameAs: doiUrl(pub.doi),
       })),

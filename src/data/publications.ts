@@ -17,7 +17,6 @@ export const publications: Publication[] = [
     year: 2022,
     title: "Decentralising Access Control for IoT environment",
     venue: "IEEE 8th World Forum on Internet of Things",
-    // Was linked to the 2020 Blockchain paper's DOI; corrected to match the CV.
     doi: "10.1109/WF-IoT54382.2022.10152066",
   },
   {
@@ -49,5 +48,8 @@ export const publications: Publication[] = [
     doi: "10.1109/Blockchain50366.2020.00067",
   },
 ];
+
+/** All authors of a paper, as one line of text. */
+export const authorLine = (pub: Publication) => `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`;
 
 export const doiUrl = (doi: string) => `https://doi.org/${doi}`;

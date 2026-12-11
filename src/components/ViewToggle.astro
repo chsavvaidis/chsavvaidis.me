@@ -18,25 +18,36 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
 
 <script>
   const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-set-view]");
 
-  function setView(view: string) {
+  function showView(view: string) {
     root.dataset.view = view;
-    localStorage.setItem("view", view);
-    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-set-view]")) {
+    for (const btn of buttons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
     }
     if (view === "terminal") {
-      const inputs = document.querySelectorAll<HTMLInputElement>(
-        "#terminal-view input:not([disabled])",
-      );
-      inputs[inputs.length - 1]?.focus();
+      document.querySelector<HTMLInputElement>("#terminal-view input")?.focus();
     }
   }
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-set-view]")) {
-    btn.addEventListener("click", () => setView(btn.dataset.setView!));
+  function saveView(view: string) {
+    try {
+      localStorage.setItem("view", view);
+    } catch {
+      // The browser blocks storage: the view still changes, it just isn't remembered.
+    }
   }
-  setView(root.dataset.view ?? "terminal");
+
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      const view = btn.dataset.setView!;
+      showView(view);
+      saveView(view);
+      // The terminal has no sections, so a reload shouldn't go back to one in Classic.
+      if (view === "terminal") history.replaceState(null, "", location.pathname + location.search);
+    });
+  }
+  showView(root.dataset.view ?? "terminal");
 </script>
 
 <style>

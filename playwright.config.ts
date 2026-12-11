@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4322;
 
-// End-to-end tests run against the production build (`npm run build` first).
+// End-to-end tests run against the production build, which `npm run test:e2e` makes first.
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,

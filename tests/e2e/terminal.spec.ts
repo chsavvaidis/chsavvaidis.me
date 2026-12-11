@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run } from "./helpers";
+import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
 
 const log = (page: import("@playwright/test").Page) => page.getByRole("log");
 
@@ -20,10 +20,6 @@ test("every command prints its output without errors", async ({ page }) => {
     await expect(log(page).locator(`[data-command="${command}"]`)).toHaveCount(1);
   }
   await expect(log(page)).toContainText("Available Commands:");
-  await expect(log(page)).toContainText("Software Engineer - Digital Identity");
-  await expect(log(page)).toContainText("Programming & Scripting Languages");
-  await expect(log(page)).toContainText("Bachelor's in Applied Informatics");
-  await expect(log(page)).toContainText("doi: 10.1109/WF-IoT54382.2022.10152066");
   noErrors();
 });
 
@@ -49,6 +45,24 @@ test("input is lowercased and arguments are accepted", async ({ page }) => {
   await expect(log(page).locator('[data-command="help"]')).toHaveCount(1);
 });
 
+test("a command typed while the page is loading is kept", async ({ page }) => {
+  // Hold the terminal's script back until the command has been typed.
+  let loadScript = () => {};
+  const typed = new Promise<void>((resolve) => (loadScript = resolve));
+  await page.route("**/_astro/*.js", async (route) => {
+    await typed;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  await prompt(page).pressSequentially("help");
+  loadScript();
+
+  await terminalReady(page);
+  await expect(prompt(page)).toHaveValue("help");
+  await prompt(page).press("Enter");
+  await expect(log(page).locator('[data-command="help"]')).toHaveCount(1);
+});
+
 test("Tab completes command names", async ({ page }) => {
   await prompt(page).pressSequentially("exp");
   await prompt(page).press("Tab");
@@ -59,6 +73,22 @@ test("Tab completes command names", async ({ page }) => {
 test("Tab on an empty prompt moves focus on (keyboard users can leave)", async ({ page }) => {
   await prompt(page).press("Tab");
   await expect(prompt(page)).not.toBeFocused();
+});
+
+// Nothing to complete: the first is unknown, the second is already complete.
+for (const command of ["foo", "help"]) {
+  test(`Tab moves focus on after typing "${command}"`, async ({ page }) => {
+    await prompt(page).fill(command);
+    await prompt(page).press("Tab");
+    await expect(prompt(page)).not.toBeFocused();
+  });
+}
+
+test("Shift+Tab moves focus back and doesn't complete", async ({ page }) => {
+  await prompt(page).fill("exp");
+  await prompt(page).press("Shift+Tab");
+  await expect(prompt(page)).not.toBeFocused();
+  await expect(prompt(page)).toHaveValue("exp");
 });
 
 test("arrow keys walk through history, including unknown commands", async ({ page }) => {

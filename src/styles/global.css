@@ -18,6 +18,7 @@
 @font-face {
   font-family: "CascadiaCode";
   src: url("/fonts/CascadiaCode.woff2") format("woff2");
+  font-display: swap; /* show text at once, in a fallback font, until this one has loaded */
 }
 
 body {

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { openFresh, prompt } from "./helpers";
+import { profile } from "../../src/data/profile";
+import { publications } from "../../src/data/publications";
+import { expectNoPageErrors, openFresh, prompt } from "./helpers";
 
 test("the toggle switches views and the choice is remembered", async ({ page }) => {
   await openFresh(page);
@@ -22,6 +24,53 @@ test("the toggle switches views and the choice is remembered", async ({ page }) 
   await expect(prompt(page)).toBeFocused();
 });
 
+test("the view is saved only when someone clicks the switch", async ({ page }) => {
+  const savedView = () => page.evaluate(() => localStorage.getItem("view"));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Terminal" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await savedView()).toBeNull();
+
+  await page.getByRole("button", { name: "Classic" }).click();
+  expect(await savedView()).toBe("classic");
+});
+
+test("the switch works when the browser blocks storage", async ({ page }) => {
+  const noErrors = expectNoPageErrors(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/");
+  const classic = page.getByRole("button", { name: "Classic" });
+  const terminal = page.getByRole("button", { name: "Terminal" });
+  await expect(terminal).toHaveAttribute("aria-pressed", "true");
+
+  await classic.click();
+  await expect(page.locator("#classic-view")).toBeVisible();
+  await expect(classic).toHaveAttribute("aria-pressed", "true");
+  await expect(terminal).toHaveAttribute("aria-pressed", "false");
+  noErrors();
+});
+
+test("a link to a section opens the Classic view at that section", async ({ page }) => {
+  await page.goto("/#publications");
+  await expect(page.locator("html")).toHaveAttribute("data-view", "classic");
+  await expect(page.getByRole("heading", { name: "Publications" })).toBeInViewport();
+});
+
+test("switching to the terminal from a section lasts after a reload", async ({ page }) => {
+  await page.goto("/#publications");
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-view", "terminal");
+});
+
 test("the Classic view shows every section with its links", async ({ page }) => {
   await openFresh(page);
   await page.getByRole("button", { name: "Classic" }).click();
@@ -33,11 +82,22 @@ test("the Classic view shows every section with its links", async ({ page }) => 
       `#${heading.toLowerCase()}`,
     );
   }
-  await expect(view.getByRole("link", { name: /ch\.savvaidis@/ })).toHaveAttribute(
+  await expect(view.getByRole("link", { name: profile.email })).toHaveAttribute(
     "href",
-    "mailto:ch.savvaidis@gmail.com",
+    `mailto:${profile.email}`,
   );
-  await expect(view.locator("a.doi")).toHaveCount(4);
+  await expect(view.locator("a.doi")).toHaveCount(publications.length);
+});
+
+test("the GitHub and LinkedIn links say where they go, in both views", async ({ page }) => {
+  await openFresh(page);
+  for (const view of ["Terminal", "Classic"]) {
+    await page.getByRole("button", { name: view }).click();
+    const github = page.getByRole("link", { name: `GitHub: ${profile.github.label}` });
+    const linkedin = page.getByRole("link", { name: `LinkedIn: ${profile.linkedin.label}` });
+    await expect(github).toHaveAttribute("href", profile.github.url);
+    await expect(linkedin).toHaveAttribute("href", profile.linkedin.url);
+  }
 });
 
 test("the toggle lines up with the Classic text column on wide screens", async ({ page }) => {

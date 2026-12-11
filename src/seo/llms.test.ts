@@ -47,7 +47,8 @@ describe("buildLlmsFullTxt", () => {
   });
 
   it("includes every job, skill and publication", () => {
-    for (const job of experience) expect(text).toContain(`### ${job.title}, ${job.org}`);
+    for (const job of experience)
+      expect(text).toContain(`### ${job.title}, [${job.org}](${job.orgUrl})`);
     for (const skill of skills) expect(text).toContain(`- ${skill.label}: ${skill.value}`);
     for (const pub of publications) expect(text).toContain(doiUrl(pub.doi));
   });

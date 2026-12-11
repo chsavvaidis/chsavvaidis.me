@@ -1,7 +1,6 @@
 import type { SVGProps } from "react";
 
-// Inline replacements for the Font Awesome envelope / github / linkedin glyphs.
-// They size with the surrounding text (1em), like the Font Awesome icons did.
+// Inline SVG icons. They size with the surrounding text (1em).
 type IconProps = SVGProps<SVGSVGElement>;
 
 function Icon({ children, className, ...props }: IconProps) {

@@ -3,7 +3,7 @@ import "../styles/global.css";
 import Seo from "../seo/Seo.astro";
 
 interface Props {
-  defaultView: "terminal" | "classic";
+  defaultView?: "terminal" | "classic";
 }
 const { defaultView } = Astro.props;
 ---
@@ -14,15 +14,34 @@ const { defaultView } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0d1117" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/CascadiaCode.woff2" as="font" type="font/woff2" crossorigin />
-    <Seo />
+    <slot name="head">
+      <Seo />
+    </slot>
     <script is:inline>
-      // Apply a returning visitor's saved view before first paint.
-      const saved = localStorage.getItem("view");
-      if (saved === "terminal" || saved === "classic")
-        document.documentElement.dataset.view = saved;
+      // Choose the view before first paint. Links to a section, like /#skills, open Classic.
+      // Otherwise, returning visitors get the view they chose last time.
+      try {
+        const view = location.hash ? "classic" : localStorage.getItem("view");
+        if (view === "terminal" || view === "classic") document.documentElement.dataset.view = view;
+      } catch {
+        // The browser blocks storage: keep the default view.
+      }
     </script>
+    <noscript>
+      <style is:inline>
+        /* Without JavaScript, the terminal and the switch don't work: show the Classic view. */
+        #classic-view {
+          display: block !important;
+        }
+        #terminal-view,
+        .view-toggle {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body class="bg-bg text-fg">
     <slot />

@@ -47,6 +47,12 @@
 .banner-hint {
   font-size: 17px;
 }
+/* On phones, leave enough room between the contact links to tap them. */
+@media (max-width: 639px) {
+  .term .contacts {
+    row-gap: 0.625rem;
+  }
+}
 
 .help {
   padding-bottom: 1lh;
