@@ -1,7 +1,5 @@
 import { readdirSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
-import { education } from "../../src/data/education";
-import { experience } from "../../src/data/experience";
 import { doiUrl, publications } from "../../src/data/publications";
 import { ALL_COMMANDS, openFresh, run } from "./helpers";
 
@@ -26,10 +24,7 @@ test("the terminal shows everything in src/data/", async ({ page }) => {
 
 test("llms-full.txt contains everything in src/data/", async ({ request }) => {
   const text = await (await request.get("/llms-full.txt")).text();
-  const missing = await missingFrom({ text, links: text });
-  // Known gap: it doesn't link to the employers and the university yet.
-  const orgLinks = [...education, ...experience].map((entry) => entry.orgUrl);
-  expect(missing.filter((value) => !orgLinks.includes(value))).toEqual([]);
+  expect(await missingFrom({ text, links: text })).toEqual([]);
 });
 
 interface Content {

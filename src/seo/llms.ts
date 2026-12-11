@@ -25,7 +25,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
   ];
 
   for (const job of experience) {
-    lines.push(`### ${job.title}, ${job.org} (${job.dates})`, "");
+    lines.push(`### ${job.title}, [${job.org}](${job.orgUrl}) (${job.dates})`, "");
     if (job.program) lines.push(job.program, "");
     for (const bullet of job.bullets) lines.push(`- ${bullet}`);
     if (job.projects) {
@@ -44,7 +44,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
   lines.push("", "## Education", "");
   for (const entry of education) {
     lines.push(
-      `### ${entry.degree}, ${entry.org} (${entry.date})`,
+      `### ${entry.degree}, [${entry.org}](${entry.orgUrl}) (${entry.date})`,
       "",
       `Dissertation: "${entry.dissertation}".`,
       "",
