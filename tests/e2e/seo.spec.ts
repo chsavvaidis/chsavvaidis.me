@@ -52,6 +52,15 @@ test("structured data is valid JSON with the person and publications", async ({ 
   );
 });
 
+test("an address that doesn't exist shows a page with a link home", async ({ page }) => {
+  const response = await page.goto("/nope");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle(`Page not found · ${profile.name}`);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page).toHaveTitle(`${profile.name} · ${profile.jobTitle}`);
+});
+
 test("robots.txt, sitemap, llms.txt, llms-full.txt and og.png are served", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);

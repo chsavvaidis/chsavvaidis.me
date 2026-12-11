@@ -1,0 +1,15 @@
+---
+// Cloudflare shows this page for addresses that don't exist (see wrangler.jsonc).
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+---
+
+<Base>
+  <title slot="head">Page not found · {profile.name}</title>
+  <main class="classic">
+    <h1>Page not found</h1>
+    <p class="tagline">
+      <a href="/">Go to the home page</a>
+    </p>
+  </main>
+</Base>

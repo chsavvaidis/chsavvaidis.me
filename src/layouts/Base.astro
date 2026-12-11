@@ -3,7 +3,7 @@ import "../styles/global.css";
 import Seo from "../seo/Seo.astro";
 
 interface Props {
-  defaultView: "terminal" | "classic";
+  defaultView?: "terminal" | "classic";
 }
 const { defaultView } = Astro.props;
 ---
@@ -16,7 +16,9 @@ const { defaultView } = Astro.props;
     <meta name="theme-color" content="#0d1117" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/CascadiaCode.woff2" as="font" type="font/woff2" crossorigin />
-    <Seo />
+    <slot name="head">
+      <Seo />
+    </slot>
     <script is:inline>
       // Choose the view before first paint. Links to a section, like /#skills, open Classic.
       // Otherwise, returning visitors get the view they chose last time.
