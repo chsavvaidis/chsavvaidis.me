@@ -42,6 +42,17 @@ test("the Classic view shows every section with its links", async ({ page }) => 
   await expect(view.locator("a.doi")).toHaveCount(publications.length);
 });
 
+test("the GitHub and LinkedIn links say where they go, in both views", async ({ page }) => {
+  await openFresh(page);
+  for (const view of ["Terminal", "Classic"]) {
+    await page.getByRole("button", { name: view }).click();
+    const github = page.getByRole("link", { name: `GitHub: ${profile.github.label}` });
+    const linkedin = page.getByRole("link", { name: `LinkedIn: ${profile.linkedin.label}` });
+    await expect(github).toHaveAttribute("href", profile.github.url);
+    await expect(linkedin).toHaveAttribute("href", profile.linkedin.url);
+  }
+});
+
 test("the toggle lines up with the Classic text column on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openFresh(page);
