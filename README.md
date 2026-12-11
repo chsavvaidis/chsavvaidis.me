@@ -80,6 +80,15 @@ tests/e2e/             Browser tests
 The site is static: `npm run build` produces `dist/`, which is served by Cloudflare.
 GitHub Actions runs `verify` and the browser tests on every push.
 
+Everything that reaches `main` goes live. Cloudflare runs `npm run verify`, then
+`npx wrangler deploy`. If `verify` fails, the old version stays online.
+
+To undo a change:
+
+1. In the Cloudflare dashboard, open **Workers & Pages** > **chsavvaidis-me** >
+   **Deployments** and roll back to the last good version.
+2. Revert the commit on `main`, or the next change will publish it again.
+
 ## License
 
 - **Code**: [MIT No Attribution](LICENSE) (MIT-0). Use it for anything, no credit
