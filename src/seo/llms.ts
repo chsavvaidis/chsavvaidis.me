@@ -1,7 +1,7 @@
 import { education } from "../data/education";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
-import { doiUrl, publications } from "../data/publications";
+import { authorLine, doiUrl, publications } from "../data/publications";
 import { skills } from "../data/skills";
 
 /** The full profile as Markdown, served at /llms-full.txt. */
@@ -55,8 +55,9 @@ export function buildLlmsFullTxt(siteUrl: string): string {
 
   lines.push("## Publications", "");
   for (const pub of publications) {
-    const authors = `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`;
-    lines.push(`- ${authors} (${pub.year}). "${pub.title}". In: ${pub.venue}. ${doiUrl(pub.doi)}`);
+    lines.push(
+      `- ${authorLine(pub)} (${pub.year}). "${pub.title}". In: ${pub.venue}. ${doiUrl(pub.doi)}`,
+    );
   }
 
   return lines.join("\n") + "\n";
@@ -87,8 +88,9 @@ export function buildLlmsTxt(siteUrl: string): string {
     "",
   ];
   for (const pub of publications) {
-    const authors = `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`;
-    lines.push(`- [${pub.title}](${doiUrl(pub.doi)}): ${authors} (${pub.year}). ${pub.venue}.`);
+    lines.push(
+      `- [${pub.title}](${doiUrl(pub.doi)}): ${authorLine(pub)} (${pub.year}). ${pub.venue}.`,
+    );
   }
   return lines.join("\n") + "\n";
 }

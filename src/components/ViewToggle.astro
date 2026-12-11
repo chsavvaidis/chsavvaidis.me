@@ -26,10 +26,7 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
       btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
     }
     if (view === "terminal") {
-      const inputs = document.querySelectorAll<HTMLInputElement>(
-        "#terminal-view input:not([disabled])",
-      );
-      inputs[inputs.length - 1]?.focus();
+      document.querySelector<HTMLInputElement>("#terminal-view input")?.focus();
     }
   }
 
