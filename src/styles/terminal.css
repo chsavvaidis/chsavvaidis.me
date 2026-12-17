@@ -36,9 +36,31 @@
 .help {
   padding-bottom: 1lh;
 }
-.help-commands {
+/* Commands and shortcuts: names on the left, descriptions on the right. */
+.help-list {
+  display: grid;
+  grid-template-columns: minmax(12ch, max-content) 1fr;
+  column-gap: 2ch;
   margin: 0.25rem 0 0 1rem;
 }
+/* Very narrow screens, like a folded phone: the description goes under the name. */
+@media (max-width: 319px) {
+  .help-list {
+    grid-template-columns: 1fr;
+  }
+}
+.help-list dd {
+  color: var(--color-muted);
+}
 .help-shortcuts {
-  margin: 0.75rem 0 0 1rem;
+  margin-top: 0.75rem;
+}
+.help-shortcuts kbd {
+  font-family: inherit;
+}
+/* Phones have no Tab, Ctrl or arrow keys. */
+@media (pointer: coarse) {
+  .help-shortcuts {
+    display: none;
+  }
 }

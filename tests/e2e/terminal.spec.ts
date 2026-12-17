@@ -12,7 +12,7 @@ test("opens in the terminal with the prompt focused", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-view", "terminal");
   await expect(prompt(page)).toBeFocused();
   await expect(log(page)).toContainText(profile.jobTitle);
-  await expect(log(page)).toContainText("Type 'help' to see the list of available commands.");
+  await expect(log(page)).toContainText('Type "help" to see the list of available commands.');
 });
 
 test("every command prints its output without errors", async ({ page }) => {
@@ -25,6 +25,23 @@ test("every command prints its output without errors", async ({ page }) => {
   noErrors();
 });
 
+test("help lists every command with a description", async ({ page }) => {
+  await run(page, "help");
+  const list = log(page).locator(".help-commands");
+  await expect(list.locator("dt")).toHaveText([
+    "whoami",
+    "experience",
+    "skills",
+    "education",
+    "publications",
+    "clear",
+    "help",
+  ]);
+  for (const description of await list.locator("dd").all()) {
+    await expect(description).not.toBeEmpty();
+  }
+});
+
 test("past commands are text and there is only one input", async ({ page }) => {
   await run(page, "help", "whoami");
   await expect(page.locator("#terminal-view input")).toHaveCount(1);
@@ -34,7 +51,7 @@ test("past commands are text and there is only one input", async ({ page }) => {
 test("unknown commands, including sudo, are reported as not found", async ({ page }) => {
   await run(page, "nope", "sudo whoami");
   await expect(log(page)).toContainText(
-    "command not found: nope. Please enter 'help' to see list of available commands.",
+    'command not found: nope. Please enter "help" to see list of available commands.',
   );
   await expect(log(page)).toContainText("command not found: sudo.");
   await expect(page.locator("input[type=password]")).toHaveCount(0);
@@ -132,4 +149,14 @@ test("clicking empty space anywhere in the window focuses the prompt", async ({ 
     await page.mouse.click(x, y);
     await expect(prompt(page), `after a click at ${x}, ${y}`).toBeFocused();
   }
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("help leaves out the keys that phones don't have", async ({ page }) => {
+    await run(page, "help");
+    await expect(log(page)).toContainText("Available Commands:");
+    await expect(log(page).getByText("[tab]")).toBeHidden();
+  });
 });

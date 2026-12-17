@@ -17,7 +17,7 @@ test.describe("without JavaScript", () => {
       skills[0].value,
       education[0].degree,
       publications[0].doi,
-      "Type 'help' to see the list of available commands.",
+      'Type "help" to see the list of available commands.',
     ]) {
       await expect(page.locator("body")).toContainText(text);
     }

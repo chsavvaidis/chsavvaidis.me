@@ -59,7 +59,7 @@ export default function Terminal() {
       <div className="column">
         <div role="log" aria-label="Terminal output">
           {state.lines.map((line, i) => (
-            <LineView key={i} line={line} commandNames={commandNames} />
+            <LineView key={i} line={line} />
           ))}
         </div>
         <div className="live-prompt">
