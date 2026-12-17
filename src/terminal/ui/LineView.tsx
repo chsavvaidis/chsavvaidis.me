@@ -1,16 +1,12 @@
-import { findCommand } from "../commands";
+import { PromptRow } from "../../components/PromptRow";
+import { commands, findCommand } from "../commands";
 import type { Line } from "../core/types";
 import { Banner } from "./Banner";
-import { PromptRow } from "./PromptRow";
 
-export function LineView({ line, commandNames }: { line: Line; commandNames: readonly string[] }) {
+export function LineView({ line }: { line: Line }) {
   switch (line.kind) {
     case "banner":
-      return (
-        <div className="output">
-          <Banner />
-        </div>
-      );
+      return <Banner />;
 
     case "input":
       return (
@@ -22,7 +18,7 @@ export function LineView({ line, commandNames }: { line: Line; commandNames: rea
     case "output":
       return (
         <div className="output" data-command={line.command}>
-          {findCommand(line.command)?.render?.({ commandNames })}
+          {findCommand(line.command)?.render?.({ commands })}
         </div>
       );
 
@@ -30,7 +26,7 @@ export function LineView({ line, commandNames }: { line: Line; commandNames: rea
       return (
         <div className="output">
           <p>
-            command not found: {line.command}. Please enter 'help' to see list of available
+            command not found: {line.command}. Please enter "help" to see list of available
             commands.
           </p>
         </div>

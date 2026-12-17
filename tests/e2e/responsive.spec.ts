@@ -94,6 +94,16 @@ test.describe("touch", () => {
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(24);
   });
 
+  test("the Classic section links are at least 44px tall", async ({ page }) => {
+    await openFresh(page);
+    await page.getByRole("button", { name: "Classic" }).click();
+    const heights = await page
+      .locator(".section-links a")
+      .evaluateAll((all) => all.map((link) => link.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  });
+
   test("the mobile keyboard does not autocorrect commands", async ({ page }) => {
     await openFresh(page);
     const input = page.getByRole("textbox", { name: "Terminal command" });

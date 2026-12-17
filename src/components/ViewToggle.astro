@@ -25,8 +25,11 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
     for (const btn of buttons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
     }
-    if (view === "terminal") {
-      document.querySelector<HTMLInputElement>("#terminal-view input")?.focus();
+    // Not on touch screens: it would open the keyboard. One frame later, because Safari
+    // would otherwise jump to the prompt.
+    if (view === "terminal" && !window.matchMedia("(pointer: coarse)").matches) {
+      const input = document.querySelector<HTMLInputElement>("#terminal-view input");
+      requestAnimationFrame(() => input?.focus({ preventScroll: true }));
     }
   }
 
@@ -51,24 +54,22 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
 </script>
 
 <style>
-  /* Sits at the top of the page and scrolls away with it (not fixed). In the
-     classic view it lines up with the right edge of the centred text column. */
+  /* Sits at the top of the page and scrolls away with it (not fixed). It lines up with
+     the right edge of the text (.column in sections.css). */
   .toggle-wrap {
     position: absolute;
     top: 1rem;
     left: 0;
     right: 0;
     z-index: 10;
-    pointer-events: none;
-  }
-  :global(html[data-view="classic"]) .toggle-wrap {
-    max-width: 48rem; /* matches .classic max-width (sections.css) */
+    max-width: 48rem;
     margin: 0 auto;
+    pointer-events: none;
   }
   .view-toggle {
     position: absolute;
     top: 0;
-    right: 1rem;
+    right: 1.5rem;
     pointer-events: auto;
     display: flex;
     gap: 0.5rem;
@@ -80,12 +81,9 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
     color: var(--color-dim);
     font-size: 0.8rem;
   }
-  :global(html[data-view="classic"]) .view-toggle {
-    right: 1.5rem; /* matches .classic inline padding */
-  }
   @media (min-width: 640px) {
-    :global(html[data-view="classic"]) .view-toggle {
-      right: 2rem; /* matches .classic inline padding at sm+ */
+    .view-toggle {
+      right: 2rem;
     }
   }
   button {

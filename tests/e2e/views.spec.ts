@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../src/data/profile";
 import { publications } from "../../src/data/publications";
-import { expectNoPageErrors, openFresh, prompt } from "./helpers";
+import { expectNoPageErrors, openFresh, prompt, run } from "./helpers";
 
 test("the toggle switches views and the choice is remembered", async ({ page }) => {
   await openFresh(page);
@@ -75,11 +75,18 @@ test("the Classic view shows every section with its links", async ({ page }) => 
   await openFresh(page);
   await page.getByRole("button", { name: "Classic" }).click();
   const view = page.locator("#classic-view");
-  for (const heading of ["About", "Experience", "Skills", "Education", "Publications"]) {
-    await expect(view.getByRole("heading", { level: 2, name: heading })).toBeVisible();
-    await expect(view.getByRole("link", { name: heading, exact: true })).toHaveAttribute(
+  await expect(view.getByText(profile.jobTitle, { exact: true }).first()).toBeVisible();
+  for (const [title, id] of [
+    ["whoami", "about"],
+    ["experience", "experience"],
+    ["skills", "skills"],
+    ["education", "education"],
+    ["publications", "publications"],
+  ]) {
+    await expect(view.getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
+    await expect(view.getByRole("link", { name: title, exact: true })).toHaveAttribute(
       "href",
-      `#${heading.toLowerCase()}`,
+      `#${id}`,
     );
   }
   await expect(view.getByRole("link", { name: profile.email })).toHaveAttribute(
@@ -107,4 +114,31 @@ test("the toggle lines up with the Classic text column on wide screens", async (
   const toggle = await page.locator(".view-toggle").boundingBox();
   const column = await page.locator(".classic nav").boundingBox();
   expect(Math.abs(toggle!.x + toggle!.width - (column!.x + column!.width))).toBeLessThanOrEqual(1);
+});
+
+test("the name and the toggle stay in place when the view changes", async ({ page }) => {
+  for (const width of [390, 768, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openFresh(page);
+    const terminal = [
+      await page.locator("#terminal-view .banner-name").boundingBox(),
+      await page.locator(".view-toggle").boundingBox(),
+    ];
+    await page.getByRole("button", { name: "Classic" }).click();
+    const classic = [
+      await page.locator("#classic-view h1").boundingBox(),
+      await page.locator(".view-toggle").boundingBox(),
+    ];
+    expect(classic, `${width}px wide`).toEqual(terminal);
+  }
+});
+
+test("going back to the terminal after a long answer doesn't move the page", async ({ page }) => {
+  await openFresh(page);
+  await run(page, "experience");
+  await page.getByRole("button", { name: "Classic" }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await expect(prompt(page)).toBeFocused();
+  await expect(page.locator(".view-toggle")).toBeInViewport();
 });

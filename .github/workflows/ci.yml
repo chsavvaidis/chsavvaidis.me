@@ -32,8 +32,8 @@ jobs:
       - name: Lint, format check, type-check, unit tests and build
         run: npm run verify
 
-      - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers for the browser tests
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Browser tests
         run: npm run test:e2e

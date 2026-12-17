@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { profile } from "../../src/data/profile";
 import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
 
 const log = (page: import("@playwright/test").Page) => page.getByRole("log");
@@ -10,7 +11,8 @@ test.beforeEach(async ({ page }) => {
 test("opens in the terminal with the prompt focused", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-view", "terminal");
   await expect(prompt(page)).toBeFocused();
-  await expect(log(page)).toContainText("Type 'help' to see the list of available commands.");
+  await expect(log(page)).toContainText(profile.jobTitle);
+  await expect(log(page)).toContainText('Type "help" to see the list of available commands.');
 });
 
 test("every command prints its output without errors", async ({ page }) => {
@@ -23,6 +25,23 @@ test("every command prints its output without errors", async ({ page }) => {
   noErrors();
 });
 
+test("help lists every command with a description", async ({ page }) => {
+  await run(page, "help");
+  const list = log(page).locator(".help-commands");
+  await expect(list.locator("dt")).toHaveText([
+    "whoami",
+    "experience",
+    "skills",
+    "education",
+    "publications",
+    "clear",
+    "help",
+  ]);
+  for (const description of await list.locator("dd").all()) {
+    await expect(description).not.toBeEmpty();
+  }
+});
+
 test("past commands are text and there is only one input", async ({ page }) => {
   await run(page, "help", "whoami");
   await expect(page.locator("#terminal-view input")).toHaveCount(1);
@@ -32,7 +51,7 @@ test("past commands are text and there is only one input", async ({ page }) => {
 test("unknown commands, including sudo, are reported as not found", async ({ page }) => {
   await run(page, "nope", "sudo whoami");
   await expect(log(page)).toContainText(
-    "command not found: nope. Please enter 'help' to see list of available commands.",
+    'command not found: nope. Please enter "help" to see list of available commands.',
   );
   await expect(log(page)).toContainText("command not found: sudo.");
   await expect(page.locator("input[type=password]")).toHaveCount(0);
@@ -118,9 +137,78 @@ test("clear and Ctrl+L reset to the banner; Ctrl+C cancels the input", async ({ 
   await expect(log(page).locator(".prompt")).toHaveCount(1);
 });
 
-test("clicking empty terminal space focuses the prompt", async ({ page }) => {
-  await run(page, "help");
-  await prompt(page).blur();
-  await page.locator(".term").click({ position: { x: 5, y: 5 } });
+test("clicking empty space anywhere in the window focuses the prompt", async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  for (const [x, y] of [
+    [5, 5],
+    [5, height - 5],
+    [width - 20, height / 2], // the last 15px are kept for the scrollbar
+    [width / 2, height - 5],
+  ]) {
+    await prompt(page).blur();
+    await page.mouse.click(x, y);
+    await expect(prompt(page), `after a click at ${x}, ${y}`).toBeFocused();
+  }
+});
+
+test("a long answer starts at the top of the screen", async ({ page }) => {
+  await run(page, "experience");
+  const command = log(page).locator(".prompt").last();
+  await expect.poll(async () => Math.abs((await command.boundingBox())!.y)).toBeLessThan(1);
+  await expect(prompt(page)).not.toBeInViewport();
+
+  // Clicking the answer doesn't move it, and the arrow keys bring the prompt back.
+  await log(page).locator(".entry-title").first().click();
   await expect(prompt(page)).toBeFocused();
+  await expect(prompt(page)).not.toBeInViewport();
+  await prompt(page).press("ArrowUp");
+  await expect(prompt(page)).toBeInViewport();
+});
+
+test("Space and Shift+Space scroll through a long answer", async ({ page }) => {
+  await run(page, "experience");
+  const before = await page.evaluate(() => window.scrollY);
+  await prompt(page).press("Space");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  const after = await page.evaluate(() => window.scrollY);
+  await prompt(page).press("Shift+Space");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(after);
+  await expect(prompt(page)).toHaveValue("");
+  await expect(prompt(page)).not.toBeInViewport();
+});
+
+test("after a short answer the prompt stays in view", async ({ page }) => {
+  await run(page, "help", "whoami");
+  await expect(prompt(page)).toBeInViewport();
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("tapping an answer keeps the keyboard closed", async ({ page }) => {
+    await run(page, "experience");
+    await prompt(page).blur();
+    await log(page).locator(".entry-title").first().tap();
+    await expect(prompt(page)).not.toBeFocused();
+  });
+
+  test("tapping beside a long answer keeps the keyboard closed", async ({ page }) => {
+    await run(page, "experience");
+    await expect(prompt(page)).not.toBeInViewport();
+    await prompt(page).blur();
+    await page.touchscreen.tap(5, 400);
+    await expect(prompt(page)).not.toBeFocused();
+  });
+
+  test("tapping empty space opens the keyboard", async ({ page }) => {
+    await prompt(page).blur();
+    await page.touchscreen.tap(200, 800);
+    await expect(prompt(page)).toBeFocused();
+  });
+
+  test("help leaves out the keys that phones don't have", async ({ page }) => {
+    await run(page, "help");
+    await expect(log(page)).toContainText("Available Commands:");
+    await expect(log(page).getByText("[tab]")).toBeHidden();
+  });
 });

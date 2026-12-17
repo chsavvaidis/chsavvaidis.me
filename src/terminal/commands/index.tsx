@@ -10,9 +10,9 @@ import type { Command } from "./types";
 
 /** All terminal commands, in the order `help` lists them. */
 export const commands: readonly Command[] = [
-  help,
   {
     name: "whoami",
+    description: "who I am and how to contact me",
     render: () => (
       <>
         <About />
@@ -20,11 +20,16 @@ export const commands: readonly Command[] = [
       </>
     ),
   },
-  { name: "experience", render: () => <Experience /> },
-  { name: "skills", render: () => <Skills /> },
-  { name: "education", render: () => <Education /> },
-  { name: "publications", render: () => <Publications /> },
-  { name: CLEAR_COMMAND },
+  {
+    name: "experience",
+    description: "my jobs and research projects",
+    render: () => <Experience />,
+  },
+  { name: "skills", description: "technologies, tools and standards", render: () => <Skills /> },
+  { name: "education", description: "my degree", render: () => <Education /> },
+  { name: "publications", description: "my papers", render: () => <Publications /> },
+  { name: CLEAR_COMMAND, description: "clear the terminal" },
+  help,
 ];
 
 export const commandNames: readonly string[] = commands.map((command) => command.name);

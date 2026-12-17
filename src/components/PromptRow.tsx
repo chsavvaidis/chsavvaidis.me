@@ -8,12 +8,14 @@ const arrowColor: Record<PromptStatus, string> = {
   error: "text-red-500",
 };
 
-/** The "→ ~" prompt followed by the command text or the live input. */
+/** The "→ ~" prompt followed by a command, the live input or, in Classic, a section title. */
 export function PromptRow({ status, children }: { status: PromptStatus; children?: ReactNode }) {
   return (
     <div className="prompt">
       <ArrowIcon className={arrowColor[status]} />
-      <span className="text-blue-300">~</span>
+      <span className="text-blue-300" aria-hidden="true">
+        ~
+      </span>
       {children}
     </div>
   );
@@ -23,8 +25,8 @@ function ArrowIcon({ className }: { className: string }) {
   return (
     <svg
       viewBox="0 0 16 16"
-      width="15"
-      height="15"
+      width="1em"
+      height="1em"
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"

@@ -48,8 +48,8 @@ npm run dev        # http://localhost:4321
 | `npm run verify`   | Lint, format check, type-check, unit tests and build |
 | `npm run og`       | Regenerate `public/og.png`                           |
 
-The first time you run the browser tests, install Chromium with
-`npx playwright install chromium`.
+The first time you run the browser tests, install the browsers with
+`npx playwright install chromium webkit`.
 
 ## Project layout
 
@@ -60,11 +60,12 @@ src/
     core/              Terminal logic in plain TypeScript: parsing, completion,
                        history, key bindings and the state reducer (unit-tested)
     commands/          The command list; each command renders a section
-    ui/                React components: Terminal, prompt, banner, output lines
+    ui/                React components: Terminal, banner, output lines
   components/
     sections/          About, Contact, Experience, Skills, Education, Publications,
                        shared by both views
     ClassicView.astro  The Classic view
+    PromptRow.tsx      The "→ ~" prompt, used by both views
     ViewToggle.astro   Terminal | Classic switch
   seo/                 <head> tags, JSON-LD, llms.txt, llms-full.txt and robots.txt builders
   layouts/Base.astro   HTML shell

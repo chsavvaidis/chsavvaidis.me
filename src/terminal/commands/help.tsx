@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Command } from "./types";
 
 const shortcuts = [
@@ -9,21 +10,28 @@ const shortcuts = [
 
 export const help: Command = {
   name: "help",
-  render: ({ commandNames }) => (
+  description: "show this list",
+  render: ({ commands }) => (
     <div className="help">
       <p>Available Commands:</p>
-      <ul className="help-commands">
-        {commandNames.map((name) => (
-          <li key={name}>{name}</li>
+      <dl className="help-list help-commands">
+        {commands.map(({ name, description }) => (
+          <Fragment key={name}>
+            <dt>{name}</dt>
+            <dd>{description}</dd>
+          </Fragment>
         ))}
-      </ul>
-      <ul className="help-shortcuts">
+      </dl>
+      <dl className="help-list help-shortcuts">
         {shortcuts.map(([key, description]) => (
-          <li key={key}>
-            <kbd>{key}</kbd>: {description}
-          </li>
+          <Fragment key={key}>
+            <dt>
+              <kbd>{key}</kbd>
+            </dt>
+            <dd>{description}</dd>
+          </Fragment>
         ))}
-      </ul>
+      </dl>
     </div>
   ),
 };

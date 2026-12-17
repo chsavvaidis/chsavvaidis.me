@@ -19,10 +19,12 @@ export function Entry({ title, org, orgUrl, date, note, bullets, children }: Pro
       <h3 className="entry-title">
         <BreakAfter text={title} />
       </h3>
-      <p className="entry-org">
-        <a href={orgUrl}>{org}</a>
-      </p>
-      <p className="entry-date">{date}</p>
+      <div className="entry-meta">
+        <p className="entry-org">
+          <a href={orgUrl}>{org}</a>
+        </p>
+        <p className="entry-date">{date}</p>
+      </div>
       {note && <p className="entry-note">{note}</p>}
       <ul className="bullets">
         {bullets.map((bullet) => (
