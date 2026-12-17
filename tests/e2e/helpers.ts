@@ -108,6 +108,8 @@ export function expectNoPageErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
+    // Safari doesn't know this viewport setting and says so. It has no effect there.
+    if (message.text().includes("interactive-widget")) return;
     if (message.type() === "error") errors.push(message.text());
   });
   return () => expect(errors).toEqual([]);

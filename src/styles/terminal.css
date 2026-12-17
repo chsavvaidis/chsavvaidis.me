@@ -13,7 +13,9 @@
   gap: 0.5rem;
   height: 2.5rem;
 }
+/* Fills the row. Don't size it to its text: Safari then scrolls to the cursor after a command. */
 .prompt-input {
+  flex: 1;
   min-width: 0;
   background: transparent;
   outline: none;

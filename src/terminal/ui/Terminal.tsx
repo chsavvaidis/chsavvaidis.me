@@ -12,6 +12,8 @@ const reducer = createTerminalReducer(commandNames);
 export default function Terminal() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const inputRef = useRef<HTMLInputElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const livePromptRef = useRef<HTMLDivElement>(null);
 
   // Keep what the visitor typed before this script had loaded.
   useEffect(() => {
@@ -19,16 +21,36 @@ export default function Terminal() {
     if (typed) dispatch({ type: "change", value: typed });
   }, []);
 
-  // After every command, keep the prompt focused and in view, like a real terminal.
+  // After every command, show its answer and keep the prompt ready for the next one.
   useEffect(() => {
-    const input = inputRef.current;
-    if (!input || input.offsetParent === null) return; // terminal view is hidden
-    input.focus({ preventScroll: true });
+    const livePrompt = livePromptRef.current!;
+    if (livePrompt.offsetParent === null) return; // terminal view is hidden
+    inputRef.current!.focus({ preventScroll: true });
+
+    const command = Array.from(logRef.current!.querySelectorAll(".prompt")).at(-1);
+    if (!command) return; // first screen
+    // An answer taller than the screen starts at the top. Otherwise, the prompt stays in view.
+    const height = livePrompt.getBoundingClientRect().bottom - command.getBoundingClientRect().top;
+    const tooTall = height > (window.visualViewport?.height ?? window.innerHeight);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    input.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    (tooTall ? command : livePrompt).scrollIntoView({
+      block: tooTall ? "start" : "nearest",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, [state.lines]);
 
+  // The prompt can be off screen after a long answer: bring it back for Tab and the arrow keys.
+  useEffect(() => {
+    if (state.input) inputRef.current!.scrollIntoView({ block: "nearest" });
+  }, [state.input]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // With an empty prompt, Space and Shift+Space scroll through a long answer, like on any page.
+    if (event.key === " " && !state.input) {
+      event.preventDefault();
+      window.scrollBy({ top: window.innerHeight * (event.shiftKey ? -0.9 : 0.9) });
+      return;
+    }
     const action = keyToAction(event.key, event.ctrlKey);
     if (!action) return;
     // Let Ctrl+C copy when text is selected.
@@ -43,8 +65,13 @@ export default function Terminal() {
   // Clicking empty space in the terminal focuses the prompt (but not when selecting text or clicking a link).
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (window.getSelection()?.toString()) return;
-    if ((event.target as HTMLElement).closest("a, input")) return;
-    inputRef.current?.focus();
+    const target = event.target as HTMLElement;
+    if (target.closest("a, input")) return;
+    // On touch screens, focusing opens the keyboard. Don't do that while someone is reading:
+    // on an answer, or anywhere when the prompt is off screen.
+    const promptOnScreen = livePromptRef.current!.getBoundingClientRect().top < window.innerHeight;
+    if (isTouchScreen() && (target.closest(".output") || !promptOnScreen)) return;
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   const name = commandName(state.input);
@@ -57,12 +84,12 @@ export default function Terminal() {
   return (
     <div className="term" onClick={handleClick}>
       <div className="column">
-        <div role="log" aria-label="Terminal output">
+        <div ref={logRef} role="log" aria-label="Terminal output">
           {state.lines.map((line, i) => (
             <LineView key={i} line={line} />
           ))}
         </div>
-        <div className="live-prompt">
+        <div ref={livePromptRef} className="live-prompt">
           <PromptRow status="idle">
             <input
               ref={inputRef}
@@ -70,7 +97,6 @@ export default function Terminal() {
               aria-label="Terminal command"
               className={`prompt-input ${inputColor}`}
               value={state.input}
-              size={Math.max(state.input.length, 1)}
               onChange={(event) => dispatch({ type: "change", value: event.target.value })}
               onKeyDown={handleKeyDown}
               autoFocus
@@ -85,6 +111,10 @@ export default function Terminal() {
       </div>
     </div>
   );
+}
+
+function isTouchScreen(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
 }
 
 function hasSelection(input: HTMLInputElement): boolean {

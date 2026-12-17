@@ -151,8 +151,60 @@ test("clicking empty space anywhere in the window focuses the prompt", async ({ 
   }
 });
 
+test("a long answer starts at the top of the screen", async ({ page }) => {
+  await run(page, "experience");
+  const command = log(page).locator(".prompt").last();
+  await expect.poll(async () => Math.abs((await command.boundingBox())!.y)).toBeLessThan(1);
+  await expect(prompt(page)).not.toBeInViewport();
+
+  // Clicking the answer doesn't move it, and the arrow keys bring the prompt back.
+  await log(page).locator(".entry-title").first().click();
+  await expect(prompt(page)).toBeFocused();
+  await expect(prompt(page)).not.toBeInViewport();
+  await prompt(page).press("ArrowUp");
+  await expect(prompt(page)).toBeInViewport();
+});
+
+test("Space and Shift+Space scroll through a long answer", async ({ page }) => {
+  await run(page, "experience");
+  const before = await page.evaluate(() => window.scrollY);
+  await prompt(page).press("Space");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  const after = await page.evaluate(() => window.scrollY);
+  await prompt(page).press("Shift+Space");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(after);
+  await expect(prompt(page)).toHaveValue("");
+  await expect(prompt(page)).not.toBeInViewport();
+});
+
+test("after a short answer the prompt stays in view", async ({ page }) => {
+  await run(page, "help", "whoami");
+  await expect(prompt(page)).toBeInViewport();
+});
+
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("tapping an answer keeps the keyboard closed", async ({ page }) => {
+    await run(page, "experience");
+    await prompt(page).blur();
+    await log(page).locator(".entry-title").first().tap();
+    await expect(prompt(page)).not.toBeFocused();
+  });
+
+  test("tapping beside a long answer keeps the keyboard closed", async ({ page }) => {
+    await run(page, "experience");
+    await expect(prompt(page)).not.toBeInViewport();
+    await prompt(page).blur();
+    await page.touchscreen.tap(5, 400);
+    await expect(prompt(page)).not.toBeFocused();
+  });
+
+  test("tapping empty space opens the keyboard", async ({ page }) => {
+    await prompt(page).blur();
+    await page.touchscreen.tap(200, 800);
+    await expect(prompt(page)).toBeFocused();
+  });
 
   test("help leaves out the keys that phones don't have", async ({ page }) => {
     await run(page, "help");
