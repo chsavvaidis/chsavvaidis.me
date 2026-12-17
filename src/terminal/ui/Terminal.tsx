@@ -1,11 +1,11 @@
 import { useEffect, useReducer, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { PromptRow } from "../../components/PromptRow";
 import { commandNames } from "../commands";
 import { completeCommand } from "../core/complete";
 import { keyToAction } from "../core/keys";
 import { commandName } from "../core/parse";
 import { createTerminalReducer, initialState } from "../core/reducer";
 import { LineView } from "./LineView";
-import { PromptRow } from "./PromptRow";
 
 const reducer = createTerminalReducer(commandNames);
 
@@ -56,29 +56,33 @@ export default function Terminal() {
 
   return (
     <div className="term" onClick={handleClick}>
-      <div role="log" aria-label="Terminal output">
-        {state.lines.map((line, i) => (
-          <LineView key={i} line={line} commandNames={commandNames} />
-        ))}
+      <div className="column">
+        <div role="log" aria-label="Terminal output">
+          {state.lines.map((line, i) => (
+            <LineView key={i} line={line} commandNames={commandNames} />
+          ))}
+        </div>
+        <div className="live-prompt">
+          <PromptRow status="idle">
+            <input
+              ref={inputRef}
+              type="text"
+              aria-label="Terminal command"
+              className={`prompt-input ${inputColor}`}
+              value={state.input}
+              size={Math.max(state.input.length, 1)}
+              onChange={(event) => dispatch({ type: "change", value: event.target.value })}
+              onKeyDown={handleKeyDown}
+              autoFocus
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              autoComplete="off"
+              enterKeyHint="go"
+            />
+          </PromptRow>
+        </div>
       </div>
-      <PromptRow status="idle">
-        <input
-          ref={inputRef}
-          type="text"
-          aria-label="Terminal command"
-          className={`prompt-input ${inputColor}`}
-          value={state.input}
-          size={Math.max(state.input.length, 1)}
-          onChange={(event) => dispatch({ type: "change", value: event.target.value })}
-          onKeyDown={handleKeyDown}
-          autoFocus
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          autoComplete="off"
-          enterKeyHint="go"
-        />
-      </PromptRow>
     </div>
   );
 }

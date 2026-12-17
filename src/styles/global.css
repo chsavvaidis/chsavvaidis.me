@@ -8,7 +8,6 @@
   --color-fg: #dddddd;
   --color-soft: #b1b1b1;
   --color-muted: #989898;
-  --color-faint: #808080;
   --color-dim: #6e7681;
   --color-org: rgb(183, 170, 193);
   --color-line: #30363d;
@@ -21,6 +20,11 @@
   font-display: swap; /* show text at once, in a fallback font, until this one has loaded */
 }
 
+html {
+  color-scheme: dark; /* dark scrollbars */
+  scrollbar-gutter: stable; /* the text doesn't move when the scrollbar appears */
+}
+
 body {
   font-family:
     "CascadiaCode", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
@@ -31,11 +35,4 @@ body {
 html[data-view="terminal"] #classic-view,
 html[data-view="classic"] #terminal-view {
   display: none;
-}
-
-/* Keep the view toggle from covering the terminal banner on phones. */
-@media (max-width: 639px) {
-  #terminal-view {
-    padding-top: 2rem;
-  }
 }

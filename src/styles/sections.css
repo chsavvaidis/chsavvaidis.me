@@ -1,12 +1,90 @@
 /*
- * Styles for the shared section components (src/components/sections/).
- * The same markup appears in both views; .classic and .term set each view's look.
+ * Styles for the header, the section links and the section components
+ * (src/components/sections/). The same markup appears in both views; .classic and .term
+ * set what differs.
  */
 
 /* ---------- Shared by both views ---------- */
 
+/* Both views use the same centred column, so nothing moves when you switch. */
+.column {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 4rem;
+  line-height: 1.55;
+}
+@media (min-width: 640px) {
+  .column {
+    padding-inline: 2rem;
+  }
+}
+.column a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-underline-offset: 3px;
+}
+.column a:hover,
+.column a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.column h1,
+.banner-name {
+  font-size: min(28px, 6.6vw); /* on one line, also on phones */
+  line-height: 1.25;
+}
+.job-title {
+  margin-top: 0.25rem;
+  color: var(--color-org);
+}
+.tagline {
+  color: var(--color-muted);
+}
+
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.contacts a:not(:hover) {
+  text-decoration: none;
+}
+
+/* Links to the sections in Classic, named after the terminal's commands. */
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+.section-links a {
+  padding-block: 0.25rem;
+  color: var(--color-green-500);
+  text-underline-offset: 4px;
+}
+
+/* On touch screens, make the commands and contact links about 44px tall to tap. */
+@media (pointer: coarse) {
+  .section-links a {
+    padding-block: 10px;
+  }
+  .contacts {
+    row-gap: 22px;
+  }
+  .contacts a {
+    position: relative;
+  }
+  .contacts a::after {
+    content: "";
+    position: absolute;
+    inset: -14px -8px;
+  }
+}
+
 .entry-title {
   font-size: 20px;
+  font-weight: 600;
 }
 .entry-org {
   font-size: 17px;
@@ -14,11 +92,68 @@
   color: var(--color-org);
 }
 .entry-date {
+  flex-shrink: 0;
   font-size: 15px;
+  color: var(--color-muted);
+}
+/* On computers, the date sits at the right end of the company's line. */
+@media (min-width: 768px) {
+  .entry-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+}
+.entry + .entry {
+  border-top: 1px solid var(--color-line);
+}
+.entry-note {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.bullets {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--color-soft);
+  list-style: disc;
+}
+.projects-intro {
+  margin-top: 1rem;
+}
+.projects {
+  margin-top: 0.5rem;
+}
+.project-items {
+  padding-left: 1.25rem;
+  color: var(--color-soft);
+  list-style: circle;
+}
+
+/* Label above its values. On computers, label on the left and values on the right. */
+.skills {
+  display: grid;
+  row-gap: 1lh;
+}
+.skill dt {
+  color: var(--color-muted);
+}
+@media (min-width: 640px) {
+  .skills {
+    row-gap: 0.75rem;
+  }
+  .skill {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+}
+
+.pubs {
+  color: var(--color-soft);
 }
 .pub-me {
-  font-style: italic;
-  color: var(--color-faint);
+  color: var(--color-fg);
 }
 .doi {
   font-size: 0.75rem;
@@ -27,121 +162,34 @@
 
 /* ---------- Classic view ---------- */
 
-.classic {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 5rem 1.5rem 4rem;
-  line-height: 1.55;
-}
-@media (min-width: 640px) {
-  .classic {
-    padding-inline: 2rem;
-  }
-}
-.classic a {
-  text-decoration: underline;
-  text-decoration-color: var(--color-underline);
-  text-underline-offset: 3px;
-}
-.classic a:hover,
-.classic a:focus-visible {
-  text-decoration-color: currentColor;
-}
-
-.classic h1 {
-  font-size: 28px;
-  line-height: 1.25;
-}
-.classic .tagline {
-  margin-top: 0.25rem;
-  color: var(--color-muted);
-}
-.classic .contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1rem;
-  font-size: 0.875rem;
-}
-.classic .contacts a {
-  text-decoration: none;
-}
-.classic .contacts a:hover {
-  text-decoration: underline;
-}
 .classic nav {
-  margin-top: 2rem;
-  padding-bottom: 1rem;
+  margin-top: 1.5rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--color-line);
-  font-size: 0.875rem;
-  color: var(--color-muted);
 }
 
 .classic section {
   margin-top: 3rem;
   scroll-margin-top: 4rem;
 }
-.classic h2 {
-  margin-bottom: 1.25rem;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+.classic .prompt {
+  height: auto;
+  margin-bottom: 1rem;
+  font-size: 20px;
 }
 
 .classic .entry + .entry {
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--color-line);
-}
-.classic .entry-note {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-}
-.classic .bullets,
-.classic .project-items {
-  margin-top: 0.5rem;
-  padding-left: 1.25rem;
-  color: var(--color-soft);
-}
-.classic .bullets {
-  list-style: disc;
 }
 .classic .project-items {
-  list-style: circle;
+  margin-top: 0.5rem;
 }
 .classic .bullets > li + li {
   margin-top: 0.4rem;
 }
-.classic .projects-intro {
-  margin-top: 1rem;
-}
-.classic .projects {
-  margin-top: 0.5rem;
-}
 .classic .projects > li + li {
   margin-top: 0.5rem;
-}
-
-.classic .skills {
-  display: grid;
-  row-gap: 1.25rem;
-}
-.classic .skill {
-  display: grid;
-  row-gap: 0.75rem;
-}
-.classic .skill dt {
-  color: var(--color-muted);
-}
-@media (min-width: 640px) {
-  .classic .skills {
-    row-gap: 0.75rem;
-  }
-  .classic .skill {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    column-gap: 1.5rem;
-  }
 }
 
 .classic .pubs > li + li {
@@ -151,61 +199,34 @@
 /* ---------- Terminal view (inside a command's output) ---------- */
 
 .term [data-command="whoami"] .contacts {
-  display: flex;
   flex-direction: column;
   margin-block: 1lh;
+  font-size: inherit;
 }
 
 .term [data-command="experience"],
+.term [data-command="skills"],
 .term [data-command="education"] {
   padding-bottom: 1lh;
 }
-.term [data-command="experience"] > .entry:first-child .entry-title {
-  margin-top: 1.25rem;
-}
 .term .entry + .entry {
   margin-top: 1lh;
-  padding-top: 0.75rem;
-  border-top: 1px solid;
-}
-.term .entry-note {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-}
-.term .bullets {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-  list-style: disc;
+  padding-top: 1lh;
 }
 .term .bullets > li {
-  margin: 0 0 0.5rem 0.75rem;
-}
-.term .projects-intro {
-  margin-top: 1rem;
+  margin-bottom: 0.5rem;
 }
 .term .projects {
-  margin-top: 0.5rem;
-  padding-left: 20px;
-  color: var(--color-muted);
+  padding-left: 1.25rem;
+  color: var(--color-soft);
   list-style: disc;
 }
 .term .project-items {
   margin-bottom: 0.5rem;
-  padding-left: 19.5px;
-}
-.term .project-items > li::before {
-  content: "◦ ";
-}
-
-.term .skill {
-  margin-bottom: 1lh;
-}
-.term .skill dt {
-  color: var(--color-muted);
 }
 
 .term .pubs {
-  margin-left: 0.875rem;
+  padding: 0 0 1lh 1.25rem;
   list-style: disc;
 }
 .term .pubs > li + li {

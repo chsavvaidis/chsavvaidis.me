@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { profile } from "../../src/data/profile";
 import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
 
 const log = (page: import("@playwright/test").Page) => page.getByRole("log");
@@ -10,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 test("opens in the terminal with the prompt focused", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-view", "terminal");
   await expect(prompt(page)).toBeFocused();
+  await expect(log(page)).toContainText(profile.jobTitle);
   await expect(log(page)).toContainText("Type 'help' to see the list of available commands.");
 });
 
@@ -118,9 +120,16 @@ test("clear and Ctrl+L reset to the banner; Ctrl+C cancels the input", async ({ 
   await expect(log(page).locator(".prompt")).toHaveCount(1);
 });
 
-test("clicking empty terminal space focuses the prompt", async ({ page }) => {
-  await run(page, "help");
-  await prompt(page).blur();
-  await page.locator(".term").click({ position: { x: 5, y: 5 } });
-  await expect(prompt(page)).toBeFocused();
+test("clicking empty space anywhere in the window focuses the prompt", async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  for (const [x, y] of [
+    [5, 5],
+    [5, height - 5],
+    [width - 20, height / 2], // the last 15px are kept for the scrollbar
+    [width / 2, height - 5],
+  ]) {
+    await prompt(page).blur();
+    await page.mouse.click(x, y);
+    await expect(prompt(page), `after a click at ${x}, ${y}`).toBeFocused();
+  }
 });

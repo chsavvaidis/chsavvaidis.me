@@ -1,16 +1,12 @@
+import { PromptRow } from "../../components/PromptRow";
 import { findCommand } from "../commands";
 import type { Line } from "../core/types";
 import { Banner } from "./Banner";
-import { PromptRow } from "./PromptRow";
 
 export function LineView({ line, commandNames }: { line: Line; commandNames: readonly string[] }) {
   switch (line.kind) {
     case "banner":
-      return (
-        <div className="output">
-          <Banner />
-        </div>
-      );
+      return <Banner />;
 
     case "input":
       return (
