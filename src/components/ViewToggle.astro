@@ -25,8 +25,11 @@ import { DocumentIcon, TerminalIcon } from "./Icons";
     for (const btn of buttons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.setView === view));
     }
-    if (view === "terminal") {
-      document.querySelector<HTMLInputElement>("#terminal-view input")?.focus();
+    // Not on touch screens: it would open the keyboard. One frame later, because Safari
+    // would otherwise jump to the prompt.
+    if (view === "terminal" && !window.matchMedia("(pointer: coarse)").matches) {
+      const input = document.querySelector<HTMLInputElement>("#terminal-view input");
+      requestAnimationFrame(() => input?.focus({ preventScroll: true }));
     }
   }
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../src/data/profile";
 import { publications } from "../../src/data/publications";
-import { expectNoPageErrors, openFresh, prompt } from "./helpers";
+import { expectNoPageErrors, openFresh, prompt, run } from "./helpers";
 
 test("the toggle switches views and the choice is remembered", async ({ page }) => {
   await openFresh(page);
@@ -131,4 +131,14 @@ test("the name and the toggle stay in place when the view changes", async ({ pag
     ];
     expect(classic, `${width}px wide`).toEqual(terminal);
   }
+});
+
+test("going back to the terminal after a long answer doesn't move the page", async ({ page }) => {
+  await openFresh(page);
+  await run(page, "experience");
+  await page.getByRole("button", { name: "Classic" }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await expect(prompt(page)).toBeFocused();
+  await expect(page.locator(".view-toggle")).toBeInViewport();
 });
