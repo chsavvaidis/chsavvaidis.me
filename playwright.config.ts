@@ -10,7 +10,15 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${PORT}` },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Safari's engine scrolls and focuses differently, so test the terminal and the views there too.
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testMatch: /(terminal|views)\.spec\.ts/,
+    },
+  ],
   webServer: {
     command: `npx astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}`,

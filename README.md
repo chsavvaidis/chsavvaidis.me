@@ -48,8 +48,8 @@ npm run dev        # http://localhost:4321
 | `npm run verify`   | Lint, format check, type-check, unit tests and build |
 | `npm run og`       | Regenerate `public/og.png`                           |
 
-The first time you run the browser tests, install Chromium with
-`npx playwright install chromium`.
+The first time you run the browser tests, install the browsers with
+`npx playwright install chromium webkit`.
 
 ## Project layout
 
