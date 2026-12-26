@@ -28,8 +28,7 @@
   text-decoration-color: currentColor;
 }
 
-.column h1,
-.banner-name {
+.column h1 {
   font-size: min(1.75rem, 6.6vw); /* on one line, also on phones */
   line-height: 1.25;
 }

@@ -4,7 +4,7 @@ import { Contact } from "../../components/sections/Contact";
 export function Banner() {
   return (
     <div>
-      <p className="banner-name">{profile.name}</p>
+      <h1>{profile.name}</h1>
       <p className="job-title">{profile.jobTitle}</p>
       <p className="tagline">{profile.tagline}</p>
       <Contact />

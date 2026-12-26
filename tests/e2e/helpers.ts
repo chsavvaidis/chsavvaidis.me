@@ -45,11 +45,9 @@ export interface LayoutReport {
 export function layoutReport(page: Page): Promise<LayoutReport> {
   return page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
-    const classic = document.documentElement.dataset.view === "classic";
+    const view = document.documentElement.dataset.view;
     const toggle = document.querySelector(".view-toggle")!.getBoundingClientRect();
-    const name = document
-      .querySelector(classic ? "#classic-view h1" : "#terminal-view .banner-name")!
-      .getBoundingClientRect();
+    const name = document.querySelector(`#${view}-view h1`)!.getBoundingClientRect();
 
     const textOffScreen: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

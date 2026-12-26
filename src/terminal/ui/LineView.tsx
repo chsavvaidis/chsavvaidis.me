@@ -12,7 +12,12 @@ export function LineView({ line }: { line: Line }) {
     case "input":
       return (
         <PromptRow status={line.ok ? "ok" : "error"}>
-          <span className={line.ok ? "text-green-500" : "text-red-500"}>{line.text}</span>
+          {line.ok && line.text ? (
+            // A command with an answer is a heading, like the section titles in Classic.
+            <h2 className="text-green-500">{line.text}</h2>
+          ) : (
+            <span className={line.ok ? "text-green-500" : "text-red-500"}>{line.text}</span>
+          )}
         </PromptRow>
       );
 
