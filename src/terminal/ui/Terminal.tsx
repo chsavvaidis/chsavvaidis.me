@@ -71,6 +71,14 @@ export default function Terminal() {
     dispatch(action);
   }
 
+  // On a tablet with a keyboard, the focus can be on an answer's heading (see above). Typing a
+  // letter there goes back to the prompt. Space still scrolls the page.
+  function handleTermKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target === inputRef.current || event.key.length !== 1 || event.key === " ") return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
   // Clicking empty space in the terminal focuses the prompt (but not when selecting text or clicking a link).
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (window.getSelection()?.toString()) return;
@@ -91,7 +99,7 @@ export default function Terminal() {
       : "text-red-500";
 
   return (
-    <div className="term" onClick={handleClick}>
+    <div className="term" onClick={handleClick} onKeyDown={handleTermKeyDown}>
       <div className="column">
         {/* Screen readers say this after a command. The key makes it a new element every time, so
             they also say it when a command is repeated. */}

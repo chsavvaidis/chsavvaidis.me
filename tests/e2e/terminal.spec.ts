@@ -254,6 +254,18 @@ test.describe("on a touch screen", () => {
     await expect(heading).toBeInViewport();
   });
 
+  // A tablet with a keyboard: the focus is on the answer's heading, but typing still works.
+  test("after a long answer, typing goes back to the prompt", async ({ page }) => {
+    await run(page, "experience");
+    const heading = log(page).getByRole("heading", { name: "experience", level: 2 });
+    await expect(heading).toBeFocused();
+    await page.keyboard.press("Space"); // scrolls the page, isn't typed
+    await page.keyboard.type("skills");
+    await expect(prompt(page)).toHaveValue("skills");
+    await page.keyboard.press("Enter");
+    await expect(log(page).locator('[data-command="skills"]')).toHaveCount(1);
+  });
+
   test("tapping an answer keeps the keyboard closed", async ({ page }) => {
     await run(page, "experience");
     await prompt(page).blur();
