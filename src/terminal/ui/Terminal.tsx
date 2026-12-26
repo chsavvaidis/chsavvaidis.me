@@ -46,10 +46,15 @@ export default function Terminal() {
   }, [state.input]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    // With an empty prompt, Space and Shift+Space scroll through a long answer, like on any page.
-    if (event.key === " " && !state.input) {
+    // Page Down and Page Up scroll by a screen. Firefox would jump to the prompt instead.
+    // With an empty prompt, Space and Shift+Space scroll too, like on any page.
+    const space = event.key === " " && !state.input;
+    const down = event.key === "PageDown" || (space && !event.shiftKey);
+    const up = event.key === "PageUp" || (space && event.shiftKey);
+    // With Ctrl, the Page keys switch tabs.
+    if ((down || up) && !event.ctrlKey) {
       event.preventDefault();
-      window.scrollBy({ top: window.innerHeight * (event.shiftKey ? -0.9 : 0.9) });
+      window.scrollBy({ top: window.innerHeight * (up ? -0.9 : 0.9) });
       return;
     }
     const action = keyToAction(event.key, event.ctrlKey);

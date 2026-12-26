@@ -202,6 +202,32 @@ test("Space and Shift+Space scroll through a long answer", async ({ page }) => {
   await expect(prompt(page)).not.toBeInViewport();
 });
 
+test("Page Down and Page Up scroll by a screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no smooth scrolling to wait for
+  await run(page, "experience");
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  const start = await scrollY();
+
+  await prompt(page).press("PageDown");
+  await expect.poll(scrollY).toBeGreaterThan(start);
+  expect(await scrollY()).toBeLessThan(start + page.viewportSize()!.height);
+  await prompt(page).press("PageUp");
+  await expect.poll(scrollY).toBe(start);
+});
+
+test("Ctrl+Page Down and Ctrl+Page Up still switch tabs", async ({ page }) => {
+  for (const key of ["PageDown", "PageUp"]) {
+    const leftToBrowser = await prompt(page).evaluate(
+      (input, key) =>
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", { key, ctrlKey: true, bubbles: true, cancelable: true }),
+        ),
+      key,
+    );
+    expect(leftToBrowser, key).toBe(true);
+  }
+});
+
 test("after a short answer the prompt stays in view", async ({ page }) => {
   await run(page, "help", "whoami");
   await expect(prompt(page)).toBeInViewport();
