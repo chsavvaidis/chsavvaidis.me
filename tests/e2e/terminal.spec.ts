@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../src/data/profile";
-import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
-
-const log = (page: import("@playwright/test").Page) => page.getByRole("log");
+import {
+  ALL_COMMANDS,
+  expectNoPageErrors,
+  log,
+  openFresh,
+  prompt,
+  run,
+  terminalReady,
+} from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await openFresh(page);
@@ -55,6 +61,25 @@ test("unknown commands, including sudo, are reported as not found", async ({ pag
   );
   await expect(log(page)).toContainText("command not found: sudo.");
   await expect(page.locator("input[type=password]")).toHaveCount(0);
+});
+
+test("screen readers hear one short line after a command", async ({ page }) => {
+  const status = page.getByRole("status");
+  await expect(status).toBeEmpty();
+  await run(page, "experience");
+  await expect(status).toHaveText("experience: answer shown below");
+  await run(page, "nope");
+  await expect(status).toHaveText(
+    'command not found: nope. Please enter "help" to see list of available commands.',
+  );
+
+  // Repeating a command replaces the element. The same text would otherwise stay silent.
+  const said = await status.locator("span").elementHandle();
+  await run(page, "nope");
+  await expect.poll(() => said!.evaluate((element) => element.isConnected)).toBe(false);
+
+  // Nothing else announces itself. In Chrome, screen readers mixed up the lines of an answer.
+  await expect(page.locator("[aria-live], [role=log], [role=alert]")).toHaveCount(0);
 });
 
 test("input is lowercased and arguments are accepted", async ({ page }) => {

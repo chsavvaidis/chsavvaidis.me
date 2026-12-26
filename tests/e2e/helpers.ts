@@ -20,6 +20,11 @@ export function prompt(page: Page) {
   return page.getByRole("textbox", { name: "Terminal command" });
 }
 
+/** The commands and answers above the prompt. */
+export function log(page: Page) {
+  return page.getByRole("region", { name: "Terminal output" });
+}
+
 export async function run(page: Page, ...commands: string[]) {
   const input = prompt(page);
   for (const command of commands) {
@@ -51,6 +56,7 @@ export function layoutReport(page: Page): Promise<LayoutReport> {
     while (walker.nextNode()) {
       const node = walker.currentNode;
       if (!node.textContent?.trim()) continue;
+      if (node.parentElement?.closest(".sr-only")) continue; // only for screen readers
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {

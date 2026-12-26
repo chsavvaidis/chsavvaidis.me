@@ -58,7 +58,8 @@ src/
   data/                Content
   terminal/
     core/              Terminal logic in plain TypeScript: parsing, completion,
-                       history, key bindings and the state reducer (unit-tested)
+                       history, key bindings, messages and the state reducer
+                       (unit-tested)
     commands/          The command list; each command renders a section
     ui/                React components: Terminal, banner, output lines
   components/

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ALL_COMMANDS, NO_PROBLEMS, layoutReport, openFresh, run } from "./helpers";
+import { ALL_COMMANDS, NO_PROBLEMS, layoutReport, log, openFresh, run } from "./helpers";
 
 // [name, width, height, device pixel ratio, mobile/touch]
 const screens: [string, number, number, number, boolean][] = [
@@ -85,8 +85,7 @@ test.describe("touch", () => {
   test("the terminal's contact links are at least 24px apart", async ({ page }) => {
     await openFresh(page);
     await run(page, "whoami"); // shows them again, below the ones in the banner
-    const tops = await page
-      .getByRole("log")
+    const tops = await log(page)
       .locator(".contacts a")
       .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
     const rows = [...new Set(tops)];

@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
 import { doiUrl, publications } from "../../src/data/publications";
-import { ALL_COMMANDS, openFresh, run } from "./helpers";
+import { ALL_COMMANDS, log, openFresh, run } from "./helpers";
 
 // Everything in src/data/ must reach visitors in all three places: the Classic view,
 // the terminal and llms-full.txt. New data files are checked automatically.
@@ -17,9 +17,8 @@ test("the Classic view shows everything in src/data/", async ({ page }) => {
 test("the terminal shows everything in src/data/", async ({ page }) => {
   await openFresh(page);
   await run(page, ...ALL_COMMANDS);
-  const log = page.getByRole("log");
-  await expect(log.locator("[data-command]")).toHaveCount(ALL_COMMANDS.length);
-  expect(await missingFrom(await visibleIn(log))).toEqual([]);
+  await expect(log(page).locator("[data-command]")).toHaveCount(ALL_COMMANDS.length);
+  expect(await missingFrom(await visibleIn(log(page)))).toEqual([]);
 });
 
 test("llms-full.txt contains everything in src/data/", async ({ request }) => {
