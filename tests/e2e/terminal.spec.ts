@@ -254,6 +254,22 @@ test.describe("on a touch screen", () => {
     await expect(heading).toBeInViewport();
   });
 
+  // On a real phone, the closing keyboard would stop a smooth scroll halfway.
+  test("a long answer jumps to the top at once", async ({ page }) => {
+    // Where the answer is right after Enter, before an animation could move it.
+    await page.evaluate(() => {
+      window.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const output = document.querySelector('[aria-label="Terminal output"]')!;
+        const command = Array.from(output.querySelectorAll(".prompt")).at(-1)!;
+        document.body.dataset.answerTop = String(command.getBoundingClientRect().top);
+      });
+    });
+    await run(page, "experience");
+    const top = await page.evaluate(() => Number(document.body.dataset.answerTop));
+    expect(Math.abs(top)).toBeLessThan(1);
+  });
+
   // A tablet with a keyboard: the focus is on the answer's heading, but typing still works.
   test("after a long answer, typing goes back to the prompt", async ({ page }) => {
     await run(page, "experience");

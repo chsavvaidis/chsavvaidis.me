@@ -35,11 +35,14 @@ export default function Terminal() {
     const tooTall = height > (window.visualViewport?.height ?? window.innerHeight);
     // A phone's keyboard would cover half of it. Moving the focus to the answer's heading closes the
     // keyboard, and screen readers go on from there. Tapping the prompt opens the keyboard again.
-    if (tooTall && isTouchScreen()) command.querySelector("h2")?.focus({ preventScroll: true });
+    const closeKeyboard = tooTall && isTouchScreen();
+    if (closeKeyboard) command.querySelector("h2")?.focus({ preventScroll: true });
+    // The closing keyboard makes the screen taller, and Chrome on Android then stops a smooth scroll
+    // halfway. So the answer jumps to the top.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     (tooTall ? command : livePrompt).scrollIntoView({
       block: tooTall ? "start" : "nearest",
-      behavior: reduceMotion ? "auto" : "smooth",
+      behavior: reduceMotion || closeKeyboard ? "auto" : "smooth",
     });
   }, [state.lines]);
 
