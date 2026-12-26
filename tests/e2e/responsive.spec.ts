@@ -112,3 +112,30 @@ test.describe("touch", () => {
     await expect(input).toHaveAttribute("enterkeyhint", "go");
   });
 });
+
+test("all text grows with the browser's font size", async ({ page }) => {
+  await openFresh(page);
+  await run(page, ...ALL_COMMANDS, "nope");
+  for (const view of ["Terminal", "Classic"]) {
+    await page.getByRole("button", { name: view }).click();
+    const didNotGrow = await page.evaluate(() => {
+      const root = document.documentElement;
+      const texts = Array.from(document.querySelectorAll("body *")).filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          Array.from(element.childNodes).some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+          ),
+      );
+      const sizes = () => texts.map((element) => parseFloat(getComputedStyle(element).fontSize));
+      const normal = sizes();
+      root.style.fontSize = "24px"; // "very large" in the browser's settings; the default is 16px
+      const large = sizes();
+      root.style.fontSize = "";
+      return texts
+        .filter((_, i) => Math.abs(large[i] - normal[i] * 1.5) > 0.1)
+        .map((element) => element.textContent!.trim());
+    });
+    expect(didNotGrow, view).toEqual([]);
+  }
+});

@@ -24,7 +24,7 @@
 /* Output lines up after the "→ ~" prompt. Phones need the full width for text. */
 @media (min-width: 640px) {
   .output {
-    margin-left: 40px;
+    margin-left: 2.5rem;
   }
 }
 .live-prompt {
