@@ -49,7 +49,7 @@ npm run dev        # http://localhost:4321
 | `npm run og`       | Regenerate `public/og.png`                           |
 
 The first time you run the browser tests, install the browsers with
-`npx playwright install chromium webkit`.
+`npx playwright install chromium webkit firefox`.
 
 ## Project layout
 
