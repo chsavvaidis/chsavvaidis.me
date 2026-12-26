@@ -106,6 +106,7 @@ export default function Terminal() {
               ref={inputRef}
               type="text"
               aria-label="Terminal command"
+              aria-describedby="terminal-hint"
               className={`prompt-input ${inputColor}`}
               value={state.input}
               onChange={(event) => dispatch({ type: "change", value: event.target.value })}

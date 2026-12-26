@@ -21,6 +21,12 @@ test("opens in the terminal with the prompt focused", async ({ page }) => {
   await expect(log(page)).toContainText('Type "help" to see the list of available commands.');
 });
 
+test("screen readers read the hint with the prompt", async ({ page }) => {
+  await expect(prompt(page)).toHaveAccessibleDescription(
+    'Type "help" to see the list of available commands.',
+  );
+});
+
 test("every command prints its output without errors", async ({ page }) => {
   const noErrors = expectNoPageErrors(page);
   await run(page, ...ALL_COMMANDS);
