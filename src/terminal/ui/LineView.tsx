@@ -14,7 +14,10 @@ export function LineView({ line }: { line: Line }) {
         <PromptRow status={line.ok ? "ok" : "error"}>
           {line.ok && line.text ? (
             // A command with an answer is a heading, like the section titles in Classic.
-            <h2 className="text-green-500">{line.text}</h2>
+            // The tabIndex lets Terminal.tsx move the focus here.
+            <h2 tabIndex={-1} className="text-green-500 outline-none">
+              {line.text}
+            </h2>
           ) : (
             <span className={line.ok ? "text-green-500" : "text-red-500"}>{line.text}</span>
           )}

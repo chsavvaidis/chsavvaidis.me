@@ -187,6 +187,7 @@ test("a long answer starts at the top of the screen", async ({ page }) => {
   const command = log(page).locator(".prompt").last();
   await expect.poll(async () => Math.abs((await command.boundingBox())!.y)).toBeLessThan(1);
   await expect(prompt(page)).not.toBeInViewport();
+  await expect(prompt(page)).toBeFocused();
 
   // Clicking the answer doesn't move it, and the arrow keys bring the prompt back.
   await log(page).locator(".entry-title").first().click();
@@ -241,6 +242,17 @@ test("after a short answer the prompt stays in view", async ({ page }) => {
 
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  // The phone's keyboard is open while the prompt has the focus.
+  test("a long answer closes the keyboard, a short one doesn't", async ({ page }) => {
+    await run(page, "help");
+    await expect(prompt(page)).toBeFocused();
+    await run(page, "experience");
+    // Screen readers go on from the answer's heading.
+    const heading = log(page).getByRole("heading", { name: "experience", level: 2 });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+  });
 
   test("tapping an answer keeps the keyboard closed", async ({ page }) => {
     await run(page, "experience");

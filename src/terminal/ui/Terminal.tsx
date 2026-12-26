@@ -33,6 +33,9 @@ export default function Terminal() {
     // An answer taller than the screen starts at the top. Otherwise, the prompt stays in view.
     const height = livePrompt.getBoundingClientRect().bottom - command.getBoundingClientRect().top;
     const tooTall = height > (window.visualViewport?.height ?? window.innerHeight);
+    // A phone's keyboard would cover half of it. Moving the focus to the answer's heading closes the
+    // keyboard, and screen readers go on from there. Tapping the prompt opens the keyboard again.
+    if (tooTall && isTouchScreen()) command.querySelector("h2")?.focus({ preventScroll: true });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     (tooTall ? command : livePrompt).scrollIntoView({
       block: tooTall ? "start" : "nearest",
