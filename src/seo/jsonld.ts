@@ -1,7 +1,7 @@
 import { education } from "../data/education";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
-import { authorLine, doiUrl, publications } from "../data/publications";
+import { authorLine, paperLink, publications } from "../data/publications";
 import { pageTitle } from "./meta";
 
 /** schema.org structured data (Person, ProfilePage, ScholarlyArticle) for search engines. */
@@ -42,8 +42,10 @@ export function buildJsonLd(siteUrl: string) {
         isPartOf: { "@type": "CreativeWork", name: pub.venue },
         author: { "@id": personId },
         creditText: authorLine(pub),
-        identifier: { "@type": "PropertyValue", propertyID: "DOI", value: pub.doi },
-        sameAs: doiUrl(pub.doi),
+        ...(pub.doi !== undefined
+          ? { identifier: { "@type": "PropertyValue", propertyID: "DOI", value: pub.doi } }
+          : {}),
+        sameAs: paperLink(pub).href,
       })),
     ],
   };

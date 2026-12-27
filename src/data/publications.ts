@@ -1,13 +1,12 @@
 /** Author list is split around the site owner's name so it can be highlighted. */
-export interface Publication {
+export type Publication = {
   authorsBefore: string;
   me: string;
   authorsAfter: string;
   year: number;
   title: string;
   venue: string;
-  doi: string;
-}
+} & ({ doi: string; url?: never } | { url: string; doi?: never }); // a DOI, or the paper's own page
 
 export const publications: Publication[] = [
   {
@@ -52,4 +51,8 @@ export const publications: Publication[] = [
 /** All authors of a paper, as one line of text. */
 export const authorLine = (pub: Publication) => `${pub.authorsBefore}${pub.me}${pub.authorsAfter}`;
 
-export const doiUrl = (doi: string) => `https://doi.org/${doi}`;
+/** Where to read a paper, and the text for that link. */
+export const paperLink = (pub: Publication) =>
+  pub.doi !== undefined
+    ? { href: `https://doi.org/${pub.doi}`, text: `doi: ${pub.doi}` }
+    : { href: pub.url, text: `url: ${pub.url}` };
