@@ -6,7 +6,7 @@ export const profile = {
   tagline: "Lifelong learner",
   jobTitle: experience[0].title, // the current job comes first
   whoami:
-    "Senior Software Engineer with a research background and 7 years in digital identity, access control, blockchain, smart contracts and web services. Experienced in building security-critical systems from scratch using standards such as OAuth 2.0, OpenID Connect and OpenID4VC. Own the full product lifecycle from concept to production, lead technical architecture and mentor teams. Enjoy solving complex problems with clean, secure and reliable code across the stack. Open-source contributor.",
+    "I’m a Senior Software Engineer with a research background and 7 years in digital identity, access control, blockchain, smart contracts and web services. I build security-critical systems from scratch using standards such as OAuth 2.0, OpenID Connect and OpenID4VC. From concept to production, I own the full product lifecycle, lead technical architecture and mentor teams. I enjoy solving complex problems with clean, secure and reliable code across the stack. I’m also an open-source contributor.",
   email: "ch.savvaidis@gmail.com",
   github: { label: "chsavvaidis", url: "https://github.com/chsavvaidis" },
   linkedin: {
