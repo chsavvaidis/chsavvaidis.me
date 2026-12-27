@@ -1,12 +1,12 @@
 export const education = [
   {
-    degree: "Bachelor's in Applied Informatics",
+    degree: "Bachelor’s Degree in Applied Informatics",
     org: "University of Macedonia",
     orgUrl: "https://www.uom.gr/",
-    date: "September 2019",
-    dissertation: "Access Control Decentralization using Blockchain Technologies",
+    date: "Sep 2019",
+    thesis: "Access Control Decentralization using Blockchain Technologies",
     bullets: [
-      "Research and implementation of a suite of smart contracts that collectively deliver a decentralized access control system, based on the OASIS XACML standard, on top of Hyperledger Fabric permissioned blockchain platform.",
+      "Research and implementation of a decentralized access control approach based on the OASIS XACML standard, using a suite of smart contracts on the Hyperledger Fabric permissioned blockchain.",
     ],
   },
 ];

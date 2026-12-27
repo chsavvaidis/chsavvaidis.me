@@ -6,7 +6,7 @@ interface Props {
   org: string;
   orgUrl: string;
   date: string;
-  /** Optional line shown before the bullets (e.g. a programme or dissertation). */
+  /** Optional line shown before the bullets (e.g. a programme or thesis). */
   note?: string;
   bullets: string[];
   children?: ReactNode;

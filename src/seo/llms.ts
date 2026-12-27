@@ -46,7 +46,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
     lines.push(
       `### ${entry.degree}, [${entry.org}](${entry.orgUrl}) (${entry.date})`,
       "",
-      `Dissertation: "${entry.dissertation}".`,
+      `Thesis: "${entry.thesis}"`,
       "",
     );
     for (const bullet of entry.bullets) lines.push(`- ${bullet}`);
