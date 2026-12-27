@@ -20,6 +20,11 @@ export function prompt(page: Page) {
   return page.getByRole("textbox", { name: "Terminal command" });
 }
 
+/** The commands and answers above the prompt. */
+export function log(page: Page) {
+  return page.getByRole("region", { name: "Terminal output" });
+}
+
 export async function run(page: Page, ...commands: string[]) {
   const input = prompt(page);
   for (const command of commands) {
@@ -40,17 +45,16 @@ export interface LayoutReport {
 export function layoutReport(page: Page): Promise<LayoutReport> {
   return page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
-    const classic = document.documentElement.dataset.view === "classic";
+    const view = document.documentElement.dataset.view;
     const toggle = document.querySelector(".view-toggle")!.getBoundingClientRect();
-    const name = document
-      .querySelector(classic ? "#classic-view h1" : "#terminal-view .banner-name")!
-      .getBoundingClientRect();
+    const name = document.querySelector(`#${view}-view h1`)!.getBoundingClientRect();
 
     const textOffScreen: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       if (!node.textContent?.trim()) continue;
+      if (node.parentElement?.closest(".sr-only")) continue; // only for screen readers
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {

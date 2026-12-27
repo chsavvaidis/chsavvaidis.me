@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ALL_COMMANDS, NO_PROBLEMS, layoutReport, openFresh, run } from "./helpers";
+import { ALL_COMMANDS, NO_PROBLEMS, layoutReport, log, openFresh, run } from "./helpers";
 
 // [name, width, height, device pixel ratio, mobile/touch]
 const screens: [string, number, number, number, boolean][] = [
@@ -85,8 +85,7 @@ test.describe("touch", () => {
   test("the terminal's contact links are at least 24px apart", async ({ page }) => {
     await openFresh(page);
     await run(page, "whoami"); // shows them again, below the ones in the banner
-    const tops = await page
-      .getByRole("log")
+    const tops = await log(page)
       .locator(".contacts a")
       .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
     const rows = [...new Set(tops)];
@@ -112,4 +111,31 @@ test.describe("touch", () => {
     await expect(input).toHaveAttribute("spellcheck", "false");
     await expect(input).toHaveAttribute("enterkeyhint", "go");
   });
+});
+
+test("all text grows with the browser's font size", async ({ page }) => {
+  await openFresh(page);
+  await run(page, ...ALL_COMMANDS, "nope");
+  for (const view of ["Terminal", "Classic"]) {
+    await page.getByRole("button", { name: view }).click();
+    const didNotGrow = await page.evaluate(() => {
+      const root = document.documentElement;
+      const texts = Array.from(document.querySelectorAll("body *")).filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          Array.from(element.childNodes).some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+          ),
+      );
+      const sizes = () => texts.map((element) => parseFloat(getComputedStyle(element).fontSize));
+      const normal = sizes();
+      root.style.fontSize = "24px"; // "very large" in the browser's settings; the default is 16px
+      const large = sizes();
+      root.style.fontSize = "";
+      return texts
+        .filter((_, i) => Math.abs(large[i] - normal[i] * 1.5) > 0.1)
+        .map((element) => element.textContent!.trim());
+    });
+    expect(didNotGrow, view).toEqual([]);
+  }
 });

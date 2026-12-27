@@ -18,6 +18,13 @@ export default defineConfig({
       use: { ...devices["Desktop Safari"] },
       testMatch: /(terminal|views)\.spec\.ts/,
     },
+    // Firefox scrolls differently from the prompt. It can't imitate a phone: skip the touch tests.
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testMatch: /terminal\.spec\.ts/,
+      grepInvert: /on a touch screen/,
+    },
   ],
   webServer: {
     command: `npx astro preview --port ${PORT} --ignore-lock`,

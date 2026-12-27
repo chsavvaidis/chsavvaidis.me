@@ -10,10 +10,12 @@ const DEFAULT_VIEW = "terminal";
 
 <Base defaultView={DEFAULT_VIEW}>
   <ViewToggle />
-  <div id="terminal-view">
-    <Terminal client:load />
-  </div>
-  <main id="classic-view">
-    <ClassicView />
+  <main>
+    <div id="terminal-view">
+      <Terminal client:load />
+    </div>
+    <div id="classic-view">
+      <ClassicView />
+    </div>
   </main>
 </Base>

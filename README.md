@@ -49,7 +49,7 @@ npm run dev        # http://localhost:4321
 | `npm run og`       | Regenerate `public/og.png`                           |
 
 The first time you run the browser tests, install the browsers with
-`npx playwright install chromium webkit`.
+`npx playwright install chromium webkit firefox`.
 
 ## Project layout
 
@@ -58,7 +58,8 @@ src/
   data/                Content
   terminal/
     core/              Terminal logic in plain TypeScript: parsing, completion,
-                       history, key bindings and the state reducer (unit-tested)
+                       history, key bindings, messages and the state reducer
+                       (unit-tested)
     commands/          The command list; each command renders a section
     ui/                React components: Terminal, banner, output lines
   components/

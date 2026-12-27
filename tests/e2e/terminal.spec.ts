@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../src/data/profile";
-import { ALL_COMMANDS, expectNoPageErrors, openFresh, prompt, run, terminalReady } from "./helpers";
-
-const log = (page: import("@playwright/test").Page) => page.getByRole("log");
+import {
+  ALL_COMMANDS,
+  expectNoPageErrors,
+  log,
+  openFresh,
+  prompt,
+  run,
+  terminalReady,
+} from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await openFresh(page);
@@ -13,6 +19,12 @@ test("opens in the terminal with the prompt focused", async ({ page }) => {
   await expect(prompt(page)).toBeFocused();
   await expect(log(page)).toContainText(profile.jobTitle);
   await expect(log(page)).toContainText('Type "help" to see the list of available commands.');
+});
+
+test("screen readers read the hint with the prompt", async ({ page }) => {
+  await expect(prompt(page)).toHaveAccessibleDescription(
+    'Type "help" to see the list of available commands.',
+  );
 });
 
 test("every command prints its output without errors", async ({ page }) => {
@@ -55,6 +67,25 @@ test("unknown commands, including sudo, are reported as not found", async ({ pag
   );
   await expect(log(page)).toContainText("command not found: sudo.");
   await expect(page.locator("input[type=password]")).toHaveCount(0);
+});
+
+test("screen readers hear one short line after a command", async ({ page }) => {
+  const status = page.getByRole("status");
+  await expect(status).toBeEmpty();
+  await run(page, "experience");
+  await expect(status).toHaveText("experience: answer shown below");
+  await run(page, "nope");
+  await expect(status).toHaveText(
+    'command not found: nope. Please enter "help" to see list of available commands.',
+  );
+
+  // Repeating a command replaces the element. The same text would otherwise stay silent.
+  const said = await status.locator("span").elementHandle();
+  await run(page, "nope");
+  await expect.poll(() => said!.evaluate((element) => element.isConnected)).toBe(false);
+
+  // Nothing else announces itself. In Chrome, screen readers mixed up the lines of an answer.
+  await expect(page.locator("[aria-live], [role=log], [role=alert]")).toHaveCount(0);
 });
 
 test("input is lowercased and arguments are accepted", async ({ page }) => {
@@ -156,6 +187,7 @@ test("a long answer starts at the top of the screen", async ({ page }) => {
   const command = log(page).locator(".prompt").last();
   await expect.poll(async () => Math.abs((await command.boundingBox())!.y)).toBeLessThan(1);
   await expect(prompt(page)).not.toBeInViewport();
+  await expect(prompt(page)).toBeFocused();
 
   // Clicking the answer doesn't move it, and the arrow keys bring the prompt back.
   await log(page).locator(".entry-title").first().click();
@@ -177,6 +209,32 @@ test("Space and Shift+Space scroll through a long answer", async ({ page }) => {
   await expect(prompt(page)).not.toBeInViewport();
 });
 
+test("Page Down and Page Up scroll by a screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no smooth scrolling to wait for
+  await run(page, "experience");
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  const start = await scrollY();
+
+  await prompt(page).press("PageDown");
+  await expect.poll(scrollY).toBeGreaterThan(start);
+  expect(await scrollY()).toBeLessThan(start + page.viewportSize()!.height);
+  await prompt(page).press("PageUp");
+  await expect.poll(scrollY).toBe(start);
+});
+
+test("Ctrl+Page Down and Ctrl+Page Up still switch tabs", async ({ page }) => {
+  for (const key of ["PageDown", "PageUp"]) {
+    const leftToBrowser = await prompt(page).evaluate(
+      (input, key) =>
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", { key, ctrlKey: true, bubbles: true, cancelable: true }),
+        ),
+      key,
+    );
+    expect(leftToBrowser, key).toBe(true);
+  }
+});
+
 test("after a short answer the prompt stays in view", async ({ page }) => {
   await run(page, "help", "whoami");
   await expect(prompt(page)).toBeInViewport();
@@ -184,6 +242,45 @@ test("after a short answer the prompt stays in view", async ({ page }) => {
 
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  // The phone's keyboard is open while the prompt has the focus.
+  test("a long answer closes the keyboard, a short one doesn't", async ({ page }) => {
+    await run(page, "help");
+    await expect(prompt(page)).toBeFocused();
+    await run(page, "experience");
+    // Screen readers go on from the answer's heading.
+    const heading = log(page).getByRole("heading", { name: "experience", level: 2 });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+  });
+
+  // On a real phone, the closing keyboard would stop a smooth scroll halfway.
+  test("a long answer jumps to the top at once", async ({ page }) => {
+    // Where the answer is right after Enter, before an animation could move it.
+    await page.evaluate(() => {
+      window.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const output = document.querySelector('[aria-label="Terminal output"]')!;
+        const command = Array.from(output.querySelectorAll(".prompt")).at(-1)!;
+        document.body.dataset.answerTop = String(command.getBoundingClientRect().top);
+      });
+    });
+    await run(page, "experience");
+    const top = await page.evaluate(() => Number(document.body.dataset.answerTop));
+    expect(Math.abs(top)).toBeLessThan(1);
+  });
+
+  // A tablet with a keyboard: the focus is on the answer's heading, but typing still works.
+  test("after a long answer, typing goes back to the prompt", async ({ page }) => {
+    await run(page, "experience");
+    const heading = log(page).getByRole("heading", { name: "experience", level: 2 });
+    await expect(heading).toBeFocused();
+    await page.keyboard.press("Space"); // scrolls the page, isn't typed
+    await page.keyboard.type("skills");
+    await expect(prompt(page)).toHaveValue("skills");
+    await page.keyboard.press("Enter");
+    await expect(log(page).locator('[data-command="skills"]')).toHaveCount(1);
+  });
 
   test("tapping an answer keeps the keyboard closed", async ({ page }) => {
     await run(page, "experience");

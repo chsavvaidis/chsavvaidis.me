@@ -3,6 +3,7 @@ import { PromptRow } from "../../components/PromptRow";
 import { commandNames } from "../commands";
 import { completeCommand } from "../core/complete";
 import { keyToAction } from "../core/keys";
+import { statusMessage } from "../core/messages";
 import { commandName } from "../core/parse";
 import { createTerminalReducer, initialState } from "../core/reducer";
 import { LineView } from "./LineView";
@@ -12,7 +13,7 @@ const reducer = createTerminalReducer(commandNames);
 export default function Terminal() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const inputRef = useRef<HTMLInputElement>(null);
-  const logRef = useRef<HTMLDivElement>(null);
+  const outputRef = useRef<HTMLElement>(null);
   const livePromptRef = useRef<HTMLDivElement>(null);
 
   // Keep what the visitor typed before this script had loaded.
@@ -27,15 +28,21 @@ export default function Terminal() {
     if (livePrompt.offsetParent === null) return; // terminal view is hidden
     inputRef.current!.focus({ preventScroll: true });
 
-    const command = Array.from(logRef.current!.querySelectorAll(".prompt")).at(-1);
+    const command = Array.from(outputRef.current!.querySelectorAll(".prompt")).at(-1);
     if (!command) return; // first screen
     // An answer taller than the screen starts at the top. Otherwise, the prompt stays in view.
     const height = livePrompt.getBoundingClientRect().bottom - command.getBoundingClientRect().top;
     const tooTall = height > (window.visualViewport?.height ?? window.innerHeight);
+    // A phone's keyboard would cover half of it. Moving the focus to the answer's heading closes the
+    // keyboard, and screen readers go on from there. Tapping the prompt opens the keyboard again.
+    const closeKeyboard = tooTall && isTouchScreen();
+    if (closeKeyboard) command.querySelector("h2")?.focus({ preventScroll: true });
+    // The closing keyboard makes the screen taller, and Chrome on Android then stops a smooth scroll
+    // halfway. So the answer jumps to the top.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     (tooTall ? command : livePrompt).scrollIntoView({
       block: tooTall ? "start" : "nearest",
-      behavior: reduceMotion ? "auto" : "smooth",
+      behavior: reduceMotion || closeKeyboard ? "auto" : "smooth",
     });
   }, [state.lines]);
 
@@ -45,10 +52,15 @@ export default function Terminal() {
   }, [state.input]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    // With an empty prompt, Space and Shift+Space scroll through a long answer, like on any page.
-    if (event.key === " " && !state.input) {
+    // Page Down and Page Up scroll by a screen. Firefox would jump to the prompt instead.
+    // With an empty prompt, Space and Shift+Space scroll too, like on any page.
+    const space = event.key === " " && !state.input;
+    const down = event.key === "PageDown" || (space && !event.shiftKey);
+    const up = event.key === "PageUp" || (space && event.shiftKey);
+    // With Ctrl, the Page keys switch tabs.
+    if ((down || up) && !event.ctrlKey) {
       event.preventDefault();
-      window.scrollBy({ top: window.innerHeight * (event.shiftKey ? -0.9 : 0.9) });
+      window.scrollBy({ top: window.innerHeight * (up ? -0.9 : 0.9) });
       return;
     }
     const action = keyToAction(event.key, event.ctrlKey);
@@ -60,6 +72,14 @@ export default function Terminal() {
     if (action.type === "complete" && (event.shiftKey || nothingToComplete)) return;
     event.preventDefault();
     dispatch(action);
+  }
+
+  // On a tablet with a keyboard, the focus can be on an answer's heading (see above). Typing a
+  // letter there goes back to the prompt. Space still scrolls the page.
+  function handleTermKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target === inputRef.current || event.key.length !== 1 || event.key === " ") return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   // Clicking empty space in the terminal focuses the prompt (but not when selecting text or clicking a link).
@@ -82,19 +102,25 @@ export default function Terminal() {
       : "text-red-500";
 
   return (
-    <div className="term" onClick={handleClick}>
+    <div className="term" onClick={handleClick} onKeyDown={handleTermKeyDown}>
       <div className="column">
-        <div ref={logRef} role="log" aria-label="Terminal output">
+        {/* Screen readers say this after a command. The key makes it a new element every time, so
+            they also say it when a command is repeated. */}
+        <p role="status" className="sr-only">
+          <span key={state.lines.length}>{statusMessage(state.lines)}</span>
+        </p>
+        <section ref={outputRef} aria-label="Terminal output">
           {state.lines.map((line, i) => (
             <LineView key={i} line={line} />
           ))}
-        </div>
+        </section>
         <div ref={livePromptRef} className="live-prompt">
           <PromptRow status="idle">
             <input
               ref={inputRef}
               type="text"
               aria-label="Terminal command"
+              aria-describedby="terminal-hint"
               className={`prompt-input ${inputColor}`}
               value={state.input}
               onChange={(event) => dispatch({ type: "change", value: event.target.value })}

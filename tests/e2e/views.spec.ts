@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { education } from "../../src/data/education";
+import { experience } from "../../src/data/experience";
 import { profile } from "../../src/data/profile";
 import { publications } from "../../src/data/publications";
 import { expectNoPageErrors, openFresh, prompt, run } from "./helpers";
@@ -107,6 +109,35 @@ test("the GitHub and LinkedIn links say where they go, in both views", async ({ 
   }
 });
 
+test("both views have the same headings, in one main area", async ({ page }) => {
+  await openFresh(page);
+  await run(page, "whoami", "experience", "skills", "education", "publications");
+  for (const view of ["Terminal", "Classic"]) {
+    await page.getByRole("button", { name: view }).click();
+    await expect(page.getByRole("main")).toHaveCount(1);
+    const headings = await page
+      .getByRole("main")
+      .getByRole("heading")
+      .evaluateAll((all) => all.map(({ tagName, textContent }) => `${tagName} ${textContent}`));
+    expect(headings, view).toEqual([
+      `H1 ${profile.name}`,
+      "H2 whoami",
+      "H2 experience",
+      ...experience.map((job) => `H3 ${job.title}`),
+      "H2 skills",
+      "H2 education",
+      ...education.map((entry) => `H3 ${entry.degree}`),
+      "H2 publications",
+    ]);
+  }
+});
+
+test("errors and empty lines in the terminal aren't headings", async ({ page }) => {
+  await openFresh(page);
+  await run(page, "nope", "");
+  await expect(page.getByRole("heading")).toHaveText([profile.name]);
+});
+
 test("the toggle lines up with the Classic text column on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openFresh(page);
@@ -121,7 +152,7 @@ test("the name and the toggle stay in place when the view changes", async ({ pag
     await page.setViewportSize({ width, height: 900 });
     await openFresh(page);
     const terminal = [
-      await page.locator("#terminal-view .banner-name").boundingBox(),
+      await page.locator("#terminal-view h1").boundingBox(),
       await page.locator(".view-toggle").boundingBox(),
     ];
     await page.getByRole("button", { name: "Classic" }).click();

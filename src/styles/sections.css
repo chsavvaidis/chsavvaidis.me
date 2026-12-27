@@ -28,9 +28,8 @@
   text-decoration-color: currentColor;
 }
 
-.column h1,
-.banner-name {
-  font-size: min(28px, 6.6vw); /* on one line, also on phones */
+.column h1 {
+  font-size: min(1.75rem, 6.6vw); /* on one line, also on phones */
   line-height: 1.25;
 }
 .job-title {
@@ -83,17 +82,17 @@
 }
 
 .entry-title {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 .entry-org {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-style: italic;
   color: var(--color-org);
 }
 .entry-date {
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--color-muted);
 }
 /* On computers, the date sits at the right end of the company's line. */
@@ -175,7 +174,7 @@
 .classic .prompt {
   height: auto;
   margin-bottom: 1rem;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .classic .entry + .entry {

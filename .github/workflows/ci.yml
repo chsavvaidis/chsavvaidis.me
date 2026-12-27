@@ -33,7 +33,7 @@ jobs:
         run: npm run verify
 
       - name: Install browsers for the browser tests
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium webkit firefox
 
       - name: Browser tests
         run: npm run test:e2e
