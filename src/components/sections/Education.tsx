@@ -9,7 +9,7 @@ export function Education() {
       org={entry.org}
       orgUrl={entry.orgUrl}
       date={entry.date}
-      note={`Thesis: "${entry.thesis}"`}
+      note={`Thesis: “${entry.thesis}”`}
       bullets={entry.bullets}
     />
   ));

@@ -1,6 +1,6 @@
 export const education = [
   {
-    degree: "Bachelor's Degree in Applied Informatics",
+    degree: "Bachelor’s Degree in Applied Informatics",
     org: "University of Macedonia",
     orgUrl: "https://www.uom.gr/",
     date: "Sep 2019",

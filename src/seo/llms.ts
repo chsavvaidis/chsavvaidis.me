@@ -46,7 +46,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
     lines.push(
       `### ${entry.degree}, [${entry.org}](${entry.orgUrl}) (${entry.date})`,
       "",
-      `Thesis: "${entry.thesis}"`,
+      `Thesis: “${entry.thesis}”`,
       "",
     );
     for (const bullet of entry.bullets) lines.push(`- ${bullet}`);
@@ -56,7 +56,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
   lines.push("## Publications", "");
   for (const pub of publications) {
     lines.push(
-      `- ${authorLine(pub)} (${pub.year}). "${pub.title}". In: ${pub.venue}. ${paperLink(pub).href}`,
+      `- ${authorLine(pub)} (${pub.year}). “${pub.title}”. In: ${pub.venue}. ${paperLink(pub).href}`,
     );
   }
 
