@@ -1,7 +1,7 @@
 import { education } from "../data/education";
-import { experience } from "../data/experience";
+import { experience, projectsLabel } from "../data/experience";
 import { profile } from "../data/profile";
-import { authorLine, doiUrl, publications } from "../data/publications";
+import { authorLine, paperLink, publications } from "../data/publications";
 import { skills } from "../data/skills";
 
 /** The full profile as Markdown, served at /llms-full.txt. */
@@ -29,11 +29,8 @@ export function buildLlmsFullTxt(siteUrl: string): string {
     if (job.program) lines.push(job.program, "");
     for (const bullet of job.bullets) lines.push(`- ${bullet}`);
     if (job.projects) {
-      lines.push("", "Contribution to research projects:", "");
-      for (const project of job.projects) {
-        lines.push(`- [${project.name}](${project.url})`);
-        for (const item of project.items) lines.push(`  - ${item}`);
-      }
+      const links = job.projects.map((project) => `[${project.name}](${project.url})`);
+      lines.push("", `${projectsLabel}: ${links.join(", ")}`);
     }
     lines.push("");
   }
@@ -46,7 +43,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
     lines.push(
       `### ${entry.degree}, [${entry.org}](${entry.orgUrl}) (${entry.date})`,
       "",
-      `Dissertation: "${entry.dissertation}".`,
+      `Thesis: “${entry.thesis}”`,
       "",
     );
     for (const bullet of entry.bullets) lines.push(`- ${bullet}`);
@@ -56,7 +53,7 @@ export function buildLlmsFullTxt(siteUrl: string): string {
   lines.push("## Publications", "");
   for (const pub of publications) {
     lines.push(
-      `- ${authorLine(pub)} (${pub.year}). "${pub.title}". In: ${pub.venue}. ${doiUrl(pub.doi)}`,
+      `- ${authorLine(pub)} (${pub.year}). “${pub.title}”. In: ${pub.venue}. ${paperLink(pub).href}`,
     );
   }
 
@@ -89,7 +86,7 @@ export function buildLlmsTxt(siteUrl: string): string {
   ];
   for (const pub of publications) {
     lines.push(
-      `- [${pub.title}](${doiUrl(pub.doi)}): ${authorLine(pub)} (${pub.year}). ${pub.venue}.`,
+      `- [${pub.title}](${paperLink(pub).href}): ${authorLine(pub)} (${pub.year}). ${pub.venue}.`,
     );
   }
   return lines.join("\n") + "\n";

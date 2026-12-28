@@ -1,4 +1,5 @@
-import { experience, type Project } from "../../data/experience";
+import { Fragment } from "react";
+import { experience, projectsLabel, type Project } from "../../data/experience";
 import { Entry } from "./Entry";
 
 export function Experience() {
@@ -17,22 +18,17 @@ export function Experience() {
   ));
 }
 
+/** One line after the bullets: the label, then a link to each project. */
 function Projects({ projects }: { projects: Project[] }) {
   return (
-    <>
-      <p className="projects-intro">Contribution to research projects:</p>
-      <ul className="projects">
-        {projects.map((project) => (
-          <li key={project.name}>
-            <a href={project.url}>{project.name}</a>
-            <ul className="project-items">
-              {project.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </>
+    <p className="projects">
+      {projectsLabel}:{" "}
+      {projects.map((project, index) => (
+        <Fragment key={project.name}>
+          {index > 0 && ", "}
+          <a href={project.url}>{project.name}</a>
+        </Fragment>
+      ))}
+    </p>
   );
 }

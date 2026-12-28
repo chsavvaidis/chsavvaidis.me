@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
-import { doiUrl, publications } from "../../src/data/publications";
+import { paperLink, publications } from "../../src/data/publications";
 import { ALL_COMMANDS, log, openFresh, run } from "./helpers";
 
 // Everything in src/data/ must reach visitors in all three places: the Classic view,
@@ -44,7 +44,7 @@ async function missingFrom({ text, links }: Content): Promise<string[]> {
   const data = await Promise.all(
     readdirSync(dataFolder).map((file) => import(new URL(file, dataFolder).href)),
   );
-  const values = [...valuesIn(data), ...publications.map((pub) => doiUrl(pub.doi))];
+  const values = [...valuesIn(data), ...publications.map((pub) => paperLink(pub).href)];
   return values.filter((value) => !(value.startsWith("https://") ? links : text).includes(value));
 }
 

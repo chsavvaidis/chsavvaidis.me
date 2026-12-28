@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { experience } from "../data/experience";
 import { profile } from "../data/profile";
-import { doiUrl, publications } from "../data/publications";
+import { paperLink, publications } from "../data/publications";
 import { skills } from "../data/skills";
 import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
 
@@ -32,8 +32,9 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain(`(mailto:${profile.email})`);
   });
 
-  it("links every publication to its DOI", () => {
-    for (const pub of publications) expect(text).toContain(`[${pub.title}](${doiUrl(pub.doi)})`);
+  it("links every publication to its DOI or its own page", () => {
+    for (const pub of publications)
+      expect(text).toContain(`[${pub.title}](${paperLink(pub).href})`);
   });
 });
 
@@ -50,7 +51,7 @@ describe("buildLlmsFullTxt", () => {
     for (const job of experience)
       expect(text).toContain(`### ${job.title}, [${job.org}](${job.orgUrl})`);
     for (const skill of skills) expect(text).toContain(`- ${skill.label}: ${skill.value}`);
-    for (const pub of publications) expect(text).toContain(doiUrl(pub.doi));
+    for (const pub of publications) expect(text).toContain(paperLink(pub).href);
   });
 
   it("has the sections in order and ends with a newline", () => {

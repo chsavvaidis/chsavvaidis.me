@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "../data/profile";
-import { publications } from "../data/publications";
+import { paperLink, publications } from "../data/publications";
 import { buildJsonLd } from "./jsonld";
 
 const site = "https://example.com/";
@@ -23,14 +23,17 @@ describe("buildJsonLd", () => {
     expect(page).toMatchObject({ url: site, mainEntity: { "@id": `${site}#person` } });
   });
 
-  it("lists every publication with its DOI link", () => {
+  it("lists every publication with its DOI, or its own page if it has none", () => {
     const articles = graph.filter((node) => node["@type"] === "ScholarlyArticle");
     expect(articles).toHaveLength(publications.length);
     for (const [i, article] of articles.entries()) {
       expect(article).toMatchObject({
         headline: publications[i].title,
-        sameAs: `https://doi.org/${publications[i].doi}`,
+        sameAs: paperLink(publications[i]).href,
       });
+      const doi = publications[i].doi;
+      if (doi) expect(article).toMatchObject({ identifier: { propertyID: "DOI", value: doi } });
+      else expect(article).not.toHaveProperty("identifier");
     }
   });
 
