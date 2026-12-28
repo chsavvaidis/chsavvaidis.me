@@ -1,5 +1,5 @@
 import { education } from "../data/education";
-import { experience } from "../data/experience";
+import { experience, projectsLabel } from "../data/experience";
 import { profile } from "../data/profile";
 import { authorLine, paperLink, publications } from "../data/publications";
 import { skills } from "../data/skills";
@@ -29,11 +29,8 @@ export function buildLlmsFullTxt(siteUrl: string): string {
     if (job.program) lines.push(job.program, "");
     for (const bullet of job.bullets) lines.push(`- ${bullet}`);
     if (job.projects) {
-      lines.push("", "Contribution to research projects:", "");
-      for (const project of job.projects) {
-        lines.push(`- [${project.name}](${project.url})`);
-        for (const item of project.items) lines.push(`  - ${item}`);
-      }
+      const links = job.projects.map((project) => `[${project.name}](${project.url})`);
+      lines.push("", `${projectsLabel}: ${links.join(", ")}`);
     }
     lines.push("");
   }

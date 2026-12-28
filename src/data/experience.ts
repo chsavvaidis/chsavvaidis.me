@@ -1,8 +1,10 @@
 export interface Project {
   name: string;
   url: string;
-  items: string[];
 }
+
+/** Starts the line after a job's bullets that links to its projects. */
+export const projectsLabel = "EU-funded research projects";
 
 export interface Job {
   title: string;
@@ -49,6 +51,13 @@ export const experience: Job[] = [
       "Delivered identity services in Go for a blockchain-enabled e-voting system, using Keycloak for federated login, and Hyperledger Aries and Indy to issue and verify credentials and ballots for eligible voters.",
       "Developed identity agents with the Hyperledger Indy SDK for Node.js to protect vehicle electronic control units (ECUs) from unauthorized access over the CAN bus.",
       "Introduced CI with GitHub Actions, a Docker registry and clean architecture practices to the team.",
+    ],
+    projects: [
+      { name: "ASSIST-IoT", url: "https://cordis.europa.eu/project/id/957258" },
+      { name: "DIAS", url: "https://cordis.europa.eu/project/id/814951" },
+      { name: "FEVER", url: "https://cordis.europa.eu/project/id/864537" },
+      { name: "PharmaLedger", url: "https://cordis.europa.eu/project/id/853992" },
+      { name: "TOKEN", url: "https://cordis.europa.eu/project/id/870603" },
     ],
   },
   {

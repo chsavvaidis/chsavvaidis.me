@@ -117,16 +117,12 @@
   color: var(--color-soft);
   list-style: disc;
 }
-.projects-intro {
-  margin-top: 1rem;
-}
 .projects {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  color: var(--color-muted);
 }
-.project-items {
-  padding-left: 1.25rem;
-  color: var(--color-soft);
-  list-style: circle;
+.projects a {
+  white-space: nowrap; /* never split a name like ASSIST-IoT */
 }
 
 /* Label above its values. On computers, label on the left and values on the right. */
@@ -187,9 +183,6 @@
 .classic .bullets > li + li {
   margin-top: 0.4rem;
 }
-.classic .projects > li + li {
-  margin-top: 0.5rem;
-}
 
 .classic .pubs > li + li {
   margin-top: 1.25rem;
@@ -213,14 +206,6 @@
   padding-top: 1lh;
 }
 .term .bullets > li {
-  margin-bottom: 0.5rem;
-}
-.term .projects {
-  padding-left: 1.25rem;
-  color: var(--color-soft);
-  list-style: disc;
-}
-.term .project-items {
   margin-bottom: 0.5rem;
 }
 
