@@ -16,7 +16,8 @@ export const publications: Publication[] = [
     year: 2026,
     title:
       "Decentralized AI Governance Must Decouple Policy Processing from Capability Enforcement",
-    venue: "Proc. 40th Annu. Conf. Neural Inf. Process. Syst. (NeurIPS), Position Paper Track",
+    venue:
+      "40th Annual Conference on Neural Information Processing Systems (NeurIPS), Position Paper Track",
     url: "https://openreview.net/forum?id=h7aiv9G7qm",
   },
   {
@@ -25,7 +26,7 @@ export const publications: Publication[] = [
     authorsAfter: ", et al.",
     year: 2022,
     title: "Decentralising Access Control for IoT environment",
-    venue: "Proc. 8th World Forum Internet Things (IEEE WF-IoT)",
+    venue: "IEEE 8th World Forum on Internet of Things (WF-IoT)",
     doi: "10.1109/WF-IoT54382.2022.10152066",
   },
   {
@@ -34,7 +35,7 @@ export const publications: Publication[] = [
     authorsAfter: ", et al.",
     year: 2022,
     title: "Organizing the flexible energy market for bridging smart energy communities",
-    venue: "Proc. 18th Int. Conf. Eur. Energy Market (IEEE EEM)",
+    venue: "18th International Conference on the European Energy Market (EEM)",
     doi: "10.1109/EEM54602.2022.9920991",
   },
   {
@@ -44,7 +45,7 @@ export const publications: Publication[] = [
     year: 2021,
     title:
       "Decentralizing Identity Management and Vehicle Rights Delegation through Self-Sovereign Identities and Blockchain",
-    venue: "Proc. 45th Annu. Comput. Softw. Appl. Conf. (IEEE COMPSAC)",
+    venue: "IEEE 45th Annual Computers, Software, and Applications Conference (COMPSAC)",
     doi: "10.1109/COMPSAC51774.2021.00168",
   },
   {
@@ -53,7 +54,7 @@ export const publications: Publication[] = [
     authorsAfter: ", et al.",
     year: 2020,
     title: "Securing Emission Data of Smart Vehicles with Blockchain and Self-Sovereign Identities",
-    venue: "Proc. Int. Conf. Blockchain (IEEE Blockchain)",
+    venue: "IEEE International Conference on Blockchain (Blockchain)",
     doi: "10.1109/Blockchain50366.2020.00067",
   },
 ];
